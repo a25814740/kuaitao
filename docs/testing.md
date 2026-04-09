@@ -9,6 +9,14 @@ flutter analyze
 flutter test
 ```
 
+## 2026-04-09 Auth UI 驗證
+
+- `flutter analyze`
+  - 無新增 error
+  - issue 數由 137 降到 136，這次調整沒有引入新的 analyzer 問題
+- `flutter test`
+  - 6 tests 全數通過
+
 ## 什麼情況一定要跑 `build_runner`
 
 只要你碰到以下任一類型，就要先跑：

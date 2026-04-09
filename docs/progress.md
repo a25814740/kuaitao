@@ -2,6 +2,14 @@
 
 ## 2026-04-09
 
+### Auth UI refresh
+
+- 重新設計開啟頁、登入頁、註冊頁，統一套用 Runnao 品牌視覺與橘色系互動語言。
+- 新增共用認證版型 `AuthShell` / `AuthCard` / `SocialAuthButton`，後續 auth 相關頁面可直接延用。
+- 將 Apple / Google 入口改成白底卡片式按鈕，視覺參考使用者提供的登入範例，但維持 App 自身配色。
+- 引入 `assets/images/runnao_brand_visual.png` 作為認證頁主視覺，讓開啟頁與登入註冊頁都能直接使用品牌圖像。
+- `AppTextField` 補上品牌化輸入框樣式，避免不同頁面表單長相分裂。
+
 ### Completed
 
 - 完成 Flutter / Riverpod / Supabase 專案 code review，補齊 Codex 接手需要的 handoff 文件。

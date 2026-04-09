@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kuaitao/core/widgets/app_button.dart';
 import 'package:kuaitao/core/widgets/app_text_field.dart';
+import 'package:kuaitao/features/auth/widgets/auth_shell.dart';
 import 'package:kuaitao/shared/providers/auth_providers.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
@@ -17,31 +17,59 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  Future<void> _handleLogin() async {
-    if (_formKey.currentState?.validate() ?? false) {
-      try {
-        await ref.read(authControllerProvider.notifier).login(
-          _emailController.text,
-          _passwordController.text,
-        );
-        if (mounted) context.go('/home');
-      } catch (e) {
-        if (mounted) {
-          // B12 Fix: user-friendly Chinese error messages
-          String message = '登入失敗，請再試一次';
-          final errStr = e.toString();
-          if (errStr.contains('Invalid login credentials')) {
-            message = '帳號或密碼錯誤，請確認後再試';
-          } else if (errStr.contains('Email not confirmed')) {
-            message = '請先到信算點擊驗證連結，完成驗證後再登入';
-          } else if (errStr.contains('Too many requests')) {
-            message = '登入嘗試次數過多，請稍後再試';
-          }
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(message), backgroundColor: Colors.red),
-          );
-        }
+  String _mapLoginError(Object error) {
+    final message = error.toString();
+    if (message.contains('Invalid login credentials')) {
+      return '帳號或密碼不正確，先檢查一下再衝。';
+    }
+    if (message.contains('Email not confirmed')) {
+      return '這個信箱還沒完成驗證，先去收一下驗證信。';
+    }
+    if (message.contains('Too many requests')) {
+      return '你剛剛點太快了，稍等一下再登入。';
+    }
+    return '登入失敗，請稍後再試一次。';
+  }
+
+  Future<void> _handleSocialLogin(Future<void> Function() action) async {
+    try {
+      await action();
+      final currentUser = await ref.read(authServiceProvider).getCurrentUser();
+      if (mounted && currentUser != null) {
+        context.go('/home');
       }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_mapLoginError(error)),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleLogin() async {
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+
+    try {
+      await ref.read(authControllerProvider.notifier).login(
+            _emailController.text.trim(),
+            _passwordController.text,
+          );
+      if (mounted) {
+        context.go('/home');
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_mapLoginError(error)),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -56,80 +84,90 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Login')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
+    return AuthShell(
+      showBackButton: true,
+      onBack: () => context.go('/'),
+      eyebrow: 'RUNNAO ACCESS',
+      title: '回來吧，今天還能再塊陶一次',
+      subtitle: '登入之後，首頁、紀錄、好友牆都會跟著你的節奏一起跑。',
+      child: AuthCard(
+        title: '登入',
+        subtitle: '用信箱登入，或者直接接續 Apple / Google。',
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Welcome Back',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 32),
-              AppTextField(
-                labelText: 'Email',
-                hintText: 'Enter your email',
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                validator: (v) => v?.contains('@') == true ? null : 'Invalid email',
-              ),
-              const SizedBox(height: 16),
-              AppTextField(
-                labelText: 'Password',
-                hintText: 'Enter your password',
-                isPassword: true,
-                controller: _passwordController,
-                validator: (v) => (v?.length ?? 0) >= 6 ? null : 'Too short',
+              AutofillGroup(
+                child: Column(
+                  children: [
+                    AppTextField(
+                      labelText: '電子郵件地址',
+                      hintText: 'name@example.com',
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [
+                        AutofillHints.username,
+                        AutofillHints.email
+                      ],
+                      prefixIcon: const Icon(Icons.mail_outline_rounded),
+                      validator: (value) {
+                        return value?.contains('@') == true
+                            ? null
+                            : '請輸入正確的電子郵件地址';
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      labelText: '密碼',
+                      hintText: '至少 6 個字元',
+                      isPassword: true,
+                      controller: _passwordController,
+                      textInputAction: TextInputAction.done,
+                      autofillHints: const [AutofillHints.password],
+                      prefixIcon: const Icon(Icons.lock_outline_rounded),
+                      validator: (value) {
+                        return (value?.length ?? 0) >= 6 ? null : '密碼至少要 6 個字元';
+                      },
+                    ),
+                  ],
+                ),
               ),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => context.push('/forgot-password'),
-                  child: const Text('Forgot Password?'),
+                  child: const Text('無法登入嗎？'),
+                ),
+              ),
+              const SizedBox(height: 8),
+              ElevatedButton(
+                onPressed: authState is AsyncLoading ? null : _handleLogin,
+                child: Text(authState is AsyncLoading ? '登入中...' : '登入'),
+              ),
+              const SizedBox(height: 20),
+              const AuthDivider(),
+              const SizedBox(height: 20),
+              SocialAuthButton.apple(
+                onPressed: () => _handleSocialLogin(
+                  () async => ref.read(authServiceProvider).loginWithApple(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              SocialAuthButton.google(
+                onPressed: () => _handleSocialLogin(
+                  () async => ref.read(authServiceProvider).loginWithGoogle(),
                 ),
               ),
               const SizedBox(height: 24),
-              AppButton(
-                text: 'Log In',
-                isLoading: authState is AsyncLoading,
-                onPressed: _handleLogin,
-              ),
-              const SizedBox(height: 24),
-              const Row(
-                children: [
-                  Expanded(child: Divider()),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Text('OR', style: TextStyle(color: Colors.grey)),
-                  ),
-                  Expanded(child: Divider()),
-                ],
-              ),
-              const SizedBox(height: 24),
-              AppButton(
-                text: 'Continue with Google',
-                isSecondary: true,
-                onPressed: () => ref.read(authServiceProvider).loginWithGoogle(),
-              ),
-              const SizedBox(height: 12),
-              AppButton(
-                text: 'Continue with Apple',
-                isSecondary: true,
-                onPressed: () => ref.read(authServiceProvider).loginWithApple(),
-              ),
-              const SizedBox(height: 32),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text("Don't have an account?"),
+                  const Text('還沒有帳號？'),
                   TextButton(
                     onPressed: () => context.go('/register'),
-                    child: const Text('Register'),
+                    child: const Text('立即註冊'),
                   ),
                 ],
               ),
