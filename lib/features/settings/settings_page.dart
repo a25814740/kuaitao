@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kuaitao/core/constants/app_strings.dart';
+import 'package:kuaitao/app/theme/app_theme.dart';
+import 'package:kuaitao/core/widgets/app_page_header.dart';
+import 'package:kuaitao/core/widgets/branded_dialog.dart';
+import 'package:kuaitao/core/widgets/runnao_app_shell.dart';
+import 'package:kuaitao/core/widgets/surface_tile.dart';
 import 'package:kuaitao/shared/providers/auth_providers.dart';
 import 'package:kuaitao/shared/providers/record_providers.dart';
 
@@ -12,101 +16,207 @@ class SettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final targetTime = ref.watch(targetTimeNotifierProvider);
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('設定')),
-      body: ListView(
+    return RunnaoAppShell(
+      appBar: const AppPageHeader(
+        eyebrow: 'SETTINGS',
+        title: '設定',
+        subtitle: '所有個人設定都收在這裡，維持和主 App 一樣的橘色品牌節奏。',
+      ),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
-          _SectionHeader(title: AppStrings.homeDashboard),
-          ListTile(
-            leading: const Icon(Icons.schedule),
-            title: const Text('每日預設下班時間'),
-            trailing: Text(
-              '${targetTime.hour}:${targetTime.minute.toString().padLeft(2, '0')}',
-              style: TextStyle(
-                color: Theme.of(context).primaryColor,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            onTap: () async {
-              final time = await showTimePicker(
-                context: context,
-                initialTime:
-                    TimeOfDay(hour: targetTime.hour, minute: targetTime.minute),
-              );
-              if (time != null) {
-                ref
-                    .read(targetTimeNotifierProvider.notifier)
-                    .updateTargetTime(time.hour, time.minute);
-              }
-            },
-          ),
-          const Divider(),
-          _SectionHeader(title: '帳號設定'),
-          ListTile(
-            leading: const Icon(Icons.security),
-            title: const Text('帳號與安全'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/settings/security'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.notifications_none),
-            title: const Text('通知設定'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/settings/notifications'),
-          ),
-          const Divider(),
-          _SectionHeader(title: '關於'),
-          ListTile(
-            leading: const Icon(Icons.description_outlined),
-            title: const Text('服務條款'),
-            onTap: () => context.push('/legal/terms'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.privacy_tip_outlined),
-            title: const Text('隱私權政策'),
-            onTap: () => context.push('/legal/privacy'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.info_outline),
-            title: const Text('版本資訊'),
-            trailing: const Text('1.0.0 (Beta)'),
-          ),
-          const SizedBox(height: 32),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
-            child: OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.red,
-                  side: const BorderSide(color: Colors.red)),
-              // B16 Fix: await logout to ensure completion before router redirect
-              onPressed: () async {
-                await ref.read(authControllerProvider.notifier).logout();
-              },
-              child: const Text('登出帳號'),
+          SurfaceTile(
+            outlineStrong: true,
+            child: Column(
+              children: [
+                _SettingsRow(
+                  icon: Icons.schedule_rounded,
+                  title: '下班時間',
+                  subtitle:
+                      '${targetTime.hour}:${targetTime.minute.toString().padLeft(2, '0')}',
+                  onTap: () async {
+                    final time = await showTimePicker(
+                      context: context,
+                      initialTime: TimeOfDay(
+                        hour: targetTime.hour,
+                        minute: targetTime.minute,
+                      ),
+                    );
+                    if (time != null) {
+                      ref
+                          .read(targetTimeNotifierProvider.notifier)
+                          .updateTargetTime(time.hour, time.minute);
+                    }
+                  },
+                ),
+                _SettingsRow(
+                  icon: Icons.shield_outlined,
+                  title: '帳號與安全性',
+                  subtitle: '修改密碼與登入安全設定',
+                  onTap: () => context.push('/settings/security'),
+                ),
+                _SettingsRow(
+                  icon: Icons.notifications_none_rounded,
+                  title: '通知設定',
+                  subtitle: '提醒、衝刺與朋友 nudges',
+                  onTap: () => context.push('/settings/notifications'),
+                  isLast: true,
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 48),
+          const SizedBox(height: 16),
+          SurfaceTile(
+            child: Column(
+              children: [
+                _SettingsRow(
+                  icon: Icons.description_outlined,
+                  title: '服務條款',
+                  subtitle: '查看 App 的使用規範',
+                  onTap: () => context.push('/legal/terms'),
+                ),
+                _SettingsRow(
+                  icon: Icons.privacy_tip_outlined,
+                  title: '隱私權政策',
+                  subtitle: '了解資料如何被使用',
+                  onTap: () => context.push('/legal/privacy'),
+                ),
+                const _SettingsRow(
+                  icon: Icons.info_outline_rounded,
+                  title: '目前版本',
+                  subtitle: '0.1.0+1',
+                  isStatic: true,
+                  isLast: true,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          SurfaceTile(
+            child: _SettingsRow(
+              icon: Icons.logout_rounded,
+              title: '登出',
+              subtitle: '離開目前帳號',
+              iconColor: const Color(0xFFC94532),
+              titleColor: const Color(0xFFC94532),
+              isLast: true,
+              onTap: () => _confirmLogout(context, ref),
+            ),
+          ),
         ],
       ),
     );
   }
+
+  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => BrandedDialog(
+        eyebrow: '登出帳號',
+        title: '確定要先離開一下嗎？',
+        icon: Icons.logout_rounded,
+        content: const Text(
+          '登出後會回到歡迎頁。你的下班紀錄不會被清掉，但需要重新登入。',
+          style: TextStyle(fontSize: 15, color: AppTheme.text2, height: 1.6),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('取消'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('登出'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await ref.read(authControllerProvider.notifier).logout();
+    }
+  }
 }
 
-class _SectionHeader extends StatelessWidget {
+class _SettingsRow extends StatelessWidget {
+  final IconData icon;
   final String title;
-  const _SectionHeader({required this.title});
+  final String subtitle;
+  final VoidCallback? onTap;
+  final bool isLast;
+  final bool isStatic;
+  final Color? iconColor;
+  final Color? titleColor;
+
+  const _SettingsRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.onTap,
+    this.isLast = false,
+    this.isStatic = false,
+    this.iconColor,
+    this.titleColor,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-      child: Text(
-        title,
-        style: TextStyle(
-          color: Theme.of(context).primaryColor,
-          fontWeight: FontWeight.bold,
-          fontSize: 12,
-          letterSpacing: 1.2,
+    return InkWell(
+      onTap: isStatic ? null : onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
+        decoration: BoxDecoration(
+          border: isLast
+              ? null
+              : const Border(
+                  bottom: BorderSide(color: Color(0x1FBF5515)),
+                ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: const BoxDecoration(
+                color: Color(0xFFFFF2D6),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon,
+                color: iconColor ?? AppTheme.primaryOrange,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      color: titleColor ?? AppTheme.text,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF8D4214),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (!isStatic)
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: Color(0xFF8D4214),
+              ),
+          ],
         ),
       ),
     );

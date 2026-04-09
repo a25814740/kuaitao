@@ -5,65 +5,52 @@
 ### Completed
 
 - 完成 Flutter / Riverpod / Supabase 專案 code review，補齊 Codex 接手需要的 handoff 文件。
-- 新增 [code-review-2026-04-09.md](/C:/Users/eden/Documents/front-end/kuaitao/docs/code-review-2026-04-09.md) 與 [market-roadmap-2026-04.md](/C:/Users/eden/Documents/front-end/kuaitao/docs/market-roadmap-2026-04.md)。
 - 新增 GitHub Actions workflow，在 `push` / `pull_request` 觸發 `flutter analyze` 與 `flutter test`。
-- 安裝 `gh-fix-ci`、`security-best-practices`，並建立 `flutter-riverpod-supabase-delivery` 自訂 skill。
-- 修正 `EnvConfig` 與 `main.dart` 的 live/mock fallback，避免缺 env 或 Supabase 初始化失敗時整個 app 起不來。
-- 修正 `RunnaoMascot.dispose()` lifecycle 問題。
-- 修正 `MockRecordService.getRecordById()` 的 nullable 契約，以及 `SupabaseRecordService` 查詢未綁定登入者的問題。
-- 補齊忘記密碼流程，`ForgotPasswordPage` 現在有表單、送出動作與狀態提示，`AuthController` 也已接上 `forgotPassword()`。
-- 讓 mock record 改為使用 `SharedPrefs` 持久化，重新開 app 後資料不會全部蒸發。
-- 新增下班提醒時間持久化，`TargetTimeNotifier` 會記住使用者最後一次設定的時間。
-- 新增通知設定頁，先把提醒偏好與預覽 UI 接好，為後續真正的本機通知排程留好入口。
-- 社交牆補上 `Shared Streaks` 區塊、快速 reaction、分享功能，mock / live social service 都補齊對應接口。
-- 補上 mock record 持久化測試，確保資料新增與刪除會真的寫回 `SharedPrefs`。
+- 補齊忘記密碼流程、mock record 本機持久化、通知偏好設定頁、shared streaks / reaction / 分享接口。
+- 重做首頁塊陶流程：先判斷是否下班、支援早退彈窗、成功彈窗、加班提醒彈窗，以及同日只允許一筆紀錄。
+- 加入截圖分享能力，會把結果圖存到本地相簿；等待中彈窗不提供截圖按鈕。
+- 重整資訊架構：首頁只保留塊陶主流程；原本按鈕下方的資訊移到「我的」頁，改成個人 dashboard。
+- 重整社交牆：加好友按鈕移到右上角、補明確的好友列表區、shared streaks 改為可水平滑動。
+- 統一設定、通知、帳號安全、隱私權政策、服務條款頁面的設計風格，改成與主 App 相同的品牌殼。
+- 抽出共用底部導覽列，修正多頁重複 hardcode 導致的 `Bottom overflowed by pixels` 風險。
 
 ### Files changed
 
-- `README.md`
-- `.github/workflows/flutter-ci.yml`
-- `analysis_options.yaml`
-- `lib/main.dart`
-- `lib/app/router.dart`
-- `lib/core/env/env_config.dart`
-- `lib/core/storage/shared_prefs.dart`
-- `lib/core/widgets/runnao_mascot.dart`
-- `lib/features/auth/forgot_password_page.dart`
-- `lib/features/settings/notification_settings_page.dart`
+- `lib/core/widgets/app_bottom_nav_bar.dart`
+- `lib/core/widgets/app_page_header.dart`
+- `lib/core/widgets/branded_dialog.dart`
+- `lib/features/home/home_page.dart`
+- `lib/features/home/off_duty_flow.dart`
+- `lib/features/profile/profile_page.dart`
+- `lib/features/records/history_page.dart`
 - `lib/features/settings/settings_page.dart`
+- `lib/features/settings/account_security_page.dart`
+- `lib/features/settings/notification_settings_page.dart`
+- `lib/features/settings/legal_page.dart`
 - `lib/features/social/social_feed_page.dart`
-- `lib/services/record/mock_record_service.dart`
-- `lib/services/record/supabase_record_service.dart`
-- `lib/services/social/mock_social_service.dart`
-- `lib/services/social/social_service.dart`
-- `lib/services/social/supabase_social_service.dart`
-- `lib/shared/providers/auth_providers.dart`
-- `lib/shared/providers/notification_providers.dart`
-- `lib/shared/providers/record_providers.dart`
-- `docs/*.md`
-- `skills.md`
-- `test/unit/auth_service_test.dart`
-- `test/unit/mock_record_service_test.dart`
+- `lib/features/social/leaderboard_page.dart`
+- `lib/features/gamification/achievements_page.dart`
+- `pubspec.yaml`
+- `pubspec.lock`
 
 ### Validation
 
-- `flutter pub get`
-- `flutter pub run build_runner build --delete-conflicting-outputs`
+- `flutter pub add screenshot gal`
+- `dart format` 已套用到本輪調整的頁面與共用元件
 - `flutter analyze`
-  - 無新增 error。
-  - 仍有 194 個既有 warning / info，主要是舊頁面與樣式檔的 lint。
+  - 無新增 error
+  - issue 數量從 193 降到 130，剩餘多為舊檔 lint / style / deprecated API
 - `flutter test`
-  - 6 tests 全數通過。
-- `quick_validate.py C:\Users\eden\.codex\skills\flutter-riverpod-supabase-delivery`
+  - 6 tests 全數通過
 
 ### Blockers
 
-- 真正的本機通知排程尚未接入 `flutter_local_notifications` / `timezone`，目前只有偏好設定與預覽 UI。
-- 社交圖譜仍缺正式 schema 與 RLS 規則，live mode 下 `friend streak` / `reaction_counts` 能力需要後端表與欄位配合。
-- `.env` / `.env.local` 仍採 asset-based 載入，若有人放進 secret 仍會被打包進 app。
+- 截圖存到本地相簿已接上 `gal`，但要在實機完整可用，仍需補齊平台權限與對應 manifest / plist 設定。
+- 社交圖譜仍缺正式 schema 與 RLS 規則，live mode 下的好友、shared streak、reaction 仍需要後端配合。
+- `.env` / `.env.local` 仍採 asset-based 載入，若有人放入真正 secret 仍會被打包進 app。
 
 ### Next
 
-- 接上真正的本機通知排程與權限處理。
-- 補齊 social graph schema、friend feed / club / follow 關聯與 Supabase policy。
-- 進一步處理 feed / leaderboard 分頁、快取與 deep link 分享。
+- 補齊實機相簿權限設定與通知排程。
+- 針對新的首頁流程、dashboard、通知偏好與社交牆補 widget / provider 測試。
+- 進一步清理現有 lint 與剩餘的中文字串編碼問題。

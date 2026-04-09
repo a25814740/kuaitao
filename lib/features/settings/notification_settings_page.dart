@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kuaitao/app/theme/app_theme.dart';
+import 'package:kuaitao/core/widgets/app_page_header.dart';
+import 'package:kuaitao/core/widgets/runnao_app_shell.dart';
+import 'package:kuaitao/core/widgets/surface_tile.dart';
 import 'package:kuaitao/shared/providers/notification_providers.dart';
 import 'package:kuaitao/shared/providers/record_providers.dart';
 
@@ -10,53 +14,53 @@ class NotificationSettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final preferences = ref.watch(notificationPreferencesControllerProvider);
     final targetTime = ref.watch(targetTimeNotifierProvider);
-    final previewTime = TimeOfDay(
-      hour: targetTime.hour,
-      minute: targetTime.minute,
-    );
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('通知設定')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+    return RunnaoAppShell(
+      appBar: const AppPageHeader(
+        eyebrow: 'NOTIFICATIONS',
+        title: '通知設定',
+        subtitle: '提醒 UI 先和品牌一致，未來接入真正的系統通知時直接沿用。',
+      ),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
-          _PreviewCard(previewTime: previewTime),
-          const SizedBox(height: 16),
-          SwitchListTile.adaptive(
-            title: const Text('每日下班提醒'),
-            subtitle: const Text('在你設定的下班時間前提醒今天該衝線了'),
-            value: preferences.dailyReminder,
-            onChanged: (value) => ref
-                .read(notificationPreferencesControllerProvider.notifier)
-                .updateDailyReminder(value),
-          ),
-          SwitchListTile.adaptive(
-            title: const Text('最後衝刺提醒'),
-            subtitle: const Text('下班前 10 分鐘提醒，避免差一秒錯過滿分區'),
-            value: preferences.sprintReminder,
-            onChanged: (value) => ref
-                .read(notificationPreferencesControllerProvider.notifier)
-                .updateSprintReminder(value),
-          ),
-          SwitchListTile.adaptive(
-            title: const Text('朋友連勝 nudges'),
-            subtitle: const Text('朋友還沒打卡時提醒你去敲他一下'),
-            value: preferences.friendNudge,
-            onChanged: (value) => ref
-                .read(notificationPreferencesControllerProvider.notifier)
-                .updateFriendNudge(value),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF6EA),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0x33BF5515)),
+          SurfaceTile(
+            outlineStrong: true,
+            child: _PreviewCard(
+              targetHour: targetTime.hour,
+              targetMinute: targetTime.minute,
             ),
-            child: const Text(
-              '目前先把提醒偏好與時間設定存好。下一步接真正的系統通知時，會直接沿用這套設定，不需要重做 UI。',
-              style: TextStyle(height: 1.6, color: Color(0xFF8D4214)),
+          ),
+          const SizedBox(height: 16),
+          SurfaceTile(
+            child: Column(
+              children: [
+                _NotificationRow(
+                  title: '每日下班提醒',
+                  subtitle: '在你設定的下班時間前提醒今天該衝線了。',
+                  value: preferences.dailyReminder,
+                  onChanged: (value) => ref
+                      .read(notificationPreferencesControllerProvider.notifier)
+                      .updateDailyReminder(value),
+                ),
+                _NotificationRow(
+                  title: '最後衝刺提醒',
+                  subtitle: '下班前 10 分鐘提醒，避免差一秒錯過高分區。',
+                  value: preferences.sprintReminder,
+                  onChanged: (value) => ref
+                      .read(notificationPreferencesControllerProvider.notifier)
+                      .updateSprintReminder(value),
+                ),
+                _NotificationRow(
+                  title: '朋友連勝 nudges',
+                  subtitle: '朋友還沒打卡時提醒你去敲他一下。',
+                  value: preferences.friendNudge,
+                  onChanged: (value) => ref
+                      .read(notificationPreferencesControllerProvider.notifier)
+                      .updateFriendNudge(value),
+                  isLast: true,
+                ),
+              ],
             ),
           ),
         ],
@@ -66,49 +70,97 @@ class NotificationSettingsPage extends ConsumerWidget {
 }
 
 class _PreviewCard extends StatelessWidget {
-  final TimeOfDay previewTime;
+  final int targetHour;
+  final int targetMinute;
 
-  const _PreviewCard({required this.previewTime});
+  const _PreviewCard({
+    required this.targetHour,
+    required this.targetMinute,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final dailyHour = previewTime.hour.toString().padLeft(2, '0');
-    final dailyMinute = previewTime.minute.toString().padLeft(2, '0');
-    final sprintTime = TimeOfDay(
-      hour: previewTime.hour,
-      minute: previewTime.minute,
-    ).replacing(
-      minute: (previewTime.minute - 10) % 60,
-      hour: previewTime.minute >= 10
-          ? previewTime.hour
-          : (previewTime.hour - 1) % 24,
-    );
+    final sprintMinuteTotal = targetHour * 60 + targetMinute - 10;
+    final sprintHour = ((sprintMinuteTotal ~/ 60) % 24 + 24) % 24;
+    final sprintMinute = ((sprintMinuteTotal % 60) + 60) % 60;
 
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          '提醒預覽',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w900,
+            color: AppTheme.text,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          '每日提醒：${targetHour.toString().padLeft(2, '0')}:${targetMinute.toString().padLeft(2, '0')}',
+          style: const TextStyle(fontSize: 14, color: Color(0xFF8D4214)),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          '衝刺提醒：${sprintHour.toString().padLeft(2, '0')}:${sprintMinute.toString().padLeft(2, '0')}',
+          style: const TextStyle(fontSize: 14, color: Color(0xFF8D4214)),
+        ),
+      ],
+    );
+  }
+}
+
+class _NotificationRow extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  final bool isLast;
+
+  const _NotificationRow({
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+    this.isLast = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF1DE),
-        borderRadius: BorderRadius.circular(24),
+        border: isLast
+            ? null
+            : const Border(bottom: BorderSide(color: Color(0x1FBF5515))),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          const Text(
-            '提醒預覽',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF6E2400),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    color: AppTheme.text,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style:
+                      const TextStyle(fontSize: 13, color: Color(0xFF8D4214)),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            '每日提醒：$dailyHour:$dailyMinute',
-            style: const TextStyle(color: Color(0xFF8D4214)),
-          ),
-          Text(
-            '衝刺提醒：${sprintTime.hour.toString().padLeft(2, '0')}:${sprintTime.minute.toString().padLeft(2, '0')}',
-            style: const TextStyle(color: Color(0xFF8D4214)),
+          Switch.adaptive(
+            value: value,
+            onChanged: onChanged,
+            activeTrackColor: AppTheme.primaryOrange,
           ),
         ],
       ),
