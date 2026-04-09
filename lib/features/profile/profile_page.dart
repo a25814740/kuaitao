@@ -26,7 +26,7 @@ class ProfilePage extends ConsumerWidget {
       appBar: AppPageHeader(
         eyebrow: 'MY DASHBOARD',
         title: '我的',
-        subtitle: '個人戰報、今日分數與評分規則都收在這裡。設定改由右上角齒輪統一管理。',
+        subtitle: '個人統計、評分規則和今天戰報都放這裡，設定則收進右上角齒輪。',
         trailing: IconButton(
           onPressed: () => context.push('/settings'),
           icon: const Icon(Icons.settings_rounded, color: AppTheme.text),
@@ -36,10 +36,10 @@ class ProfilePage extends ConsumerWidget {
         data: (user) => recordsAsync.when(
           data: (records) => _buildBody(user, records),
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => Center(child: Text('紀錄讀取失敗：$error')),
+          error: (error, _) => Center(child: Text('載入紀錄失敗：$error')),
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text('登入狀態讀取失敗：$error')),
+        error: (error, _) => Center(child: Text('讀取帳號狀態失敗：$error')),
       ),
       bottomNavigationBar:
           const AppBottomNavBar(active: AppBottomNavItem.profile),
@@ -60,7 +60,7 @@ class ProfilePage extends ConsumerWidget {
             .round();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
       children: [
         SurfaceTile(
           child: Row(
@@ -115,7 +115,7 @@ class ProfilePage extends ConsumerWidget {
                 type: 'a',
                 label: '今日分數',
                 value: todayRecord != null ? '${todayRecord.score} 分' : '--',
-                sub: todayRecord != null ? '今日已紀錄' : '尚未出手',
+                sub: todayRecord != null ? '今日已結算' : '尚未結算',
               ),
             ),
             const SizedBox(width: 12),
@@ -124,7 +124,7 @@ class ProfilePage extends ConsumerWidget {
                 type: 'b',
                 label: '逃脫次數',
                 value: '${records.length} 次',
-                sub: '累積戰績',
+                sub: '累積總次數',
               ),
             ),
             const SizedBox(width: 12),
@@ -133,7 +133,7 @@ class ProfilePage extends ConsumerWidget {
                 type: 'c',
                 label: '本月成績',
                 value: monthlyAverage != null ? '$monthlyAverage 分' : '--',
-                sub: monthlyRecords.isNotEmpty ? '平均分數' : '本月尚無資料',
+                sub: monthlyRecords.isNotEmpty ? '月平均' : '本月尚無紀錄',
               ),
             ),
           ],
@@ -155,7 +155,7 @@ class ProfilePage extends ConsumerWidget {
               ),
               SizedBox(height: 10),
               Text(
-                '準時或下班後 30 分鐘內：高分區。',
+                '準時到下班後 30 分鐘內結算分數最高。',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w900,
@@ -164,7 +164,7 @@ class ProfilePage extends ConsumerWidget {
               ),
               SizedBox(height: 6),
               Text(
-                '提早下班也有基礎分，越早離開越像參加獎。超過 30 分鐘後會改成加班提醒，但仍保留一筆紀錄。',
+                '提早下班也會有基礎分，超過 30 分鐘、1 小時、2 小時、3 小時後會進入不同的加班提示狀態。',
                 style: TextStyle(
                   fontSize: 13,
                   color: Color(0xFF8D4214),
@@ -192,7 +192,7 @@ class ProfilePage extends ConsumerWidget {
               const SizedBox(height: 10),
               if (todayRecord == null)
                 const Text(
-                  '今天還沒有按下「塊陶啊!!」。首頁現在只保留主流程，等你衝線之後，戰報會自動出現在這裡。',
+                  '今天還沒有結算紀錄。先回首頁按下塊陶啊！！，這裡才會出現完整戰報。',
                   style: TextStyle(
                     fontSize: 14,
                     color: Color(0xFF8D4214),
@@ -213,8 +213,8 @@ class ProfilePage extends ConsumerWidget {
     final actual = DateFormat('HH:mm:ss').format(record.actualTime);
     final statusLabel = switch (record.status) {
       'early' => '提早下班',
-      'late' => '加班後才逃出來',
-      _ => '準時衝線',
+      'late' => '加班後才跑',
+      _ => '準時陶跑',
     };
 
     return Column(
@@ -229,9 +229,9 @@ class ProfilePage extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 10),
-        _buildReportRow('下班時間', target),
-        _buildReportRow('紀錄時間', actual),
-        _buildReportRow('本次分數', '${record.score} 分'),
+        _buildReportRow('目標下班', target),
+        _buildReportRow('實際時間', actual),
+        _buildReportRow('結算分數', '${record.score} 分'),
         _buildReportRow('時間差', formatDurationLabel(record.diff.abs())),
       ],
     );

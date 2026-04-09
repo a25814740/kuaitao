@@ -41,7 +41,7 @@ class _AccountSecurityPageState extends ConsumerState<AccountSecurityPage> {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('密碼更新成功。')),
+        const SnackBar(content: Text('密碼已更新。')),
       );
       _newPasswordCtrl.clear();
       _confirmPasswordCtrl.clear();
@@ -50,7 +50,7 @@ class _AccountSecurityPageState extends ConsumerState<AccountSecurityPage> {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('密碼更新失敗，請稍後再試。')),
+        const SnackBar(content: Text('更新密碼失敗，請稍後再試。')),
       );
     }
   }
@@ -62,11 +62,12 @@ class _AccountSecurityPageState extends ConsumerState<AccountSecurityPage> {
     return RunnaoAppShell(
       appBar: const AppPageHeader(
         eyebrow: 'SECURITY',
-        title: '帳號與安全性',
-        subtitle: '維持和主 App 相同的資訊層級與色彩節奏，把安全設定也放進品牌殼裡。',
+        title: '帳號安全',
+        subtitle: '這裡只處理密碼和安全資訊，保留跟 App 同一套頁首與返回節奏。',
+        showBackButton: true,
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
           SurfaceTile(
             outlineStrong: true,
@@ -89,23 +90,23 @@ class _AccountSecurityPageState extends ConsumerState<AccountSecurityPage> {
                     isPassword: true,
                     controller: _newPasswordCtrl,
                     validator: (value) {
-                      return (value?.length ?? 0) >= 6 ? null : '密碼長度至少需 6 碼';
+                      return (value?.length ?? 0) >= 6 ? null : '密碼至少要 6 個字元';
                     },
                   ),
                   const SizedBox(height: 16),
                   AppTextField(
-                    labelText: '確認新密碼',
+                    labelText: '再次確認密碼',
                     isPassword: true,
                     controller: _confirmPasswordCtrl,
                     validator: (value) {
                       return value == _newPasswordCtrl.text
                           ? null
-                          : '兩次輸入的新密碼不一致';
+                          : '兩次輸入的密碼不一致';
                     },
                   ),
                   const SizedBox(height: 24),
                   AppButton(
-                    text: '確認修改',
+                    text: '更新密碼',
                     isLoading: authState is AsyncLoading,
                     onPressed: _handleUpdatePassword,
                   ),
@@ -119,7 +120,7 @@ class _AccountSecurityPageState extends ConsumerState<AccountSecurityPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: const [
                 Text(
-                  '雙重驗證',
+                  '安全提醒',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
@@ -128,7 +129,7 @@ class _AccountSecurityPageState extends ConsumerState<AccountSecurityPage> {
                 ),
                 SizedBox(height: 10),
                 Text(
-                  '2FA 介面先保留位置，等後端與驗證流程接好後會沿用這個版型往下擴充。',
+                  '目前還沒有接上 2FA，這裡先保留為後續擴充入口。',
                   style: TextStyle(
                     fontSize: 14,
                     color: Color(0xFF8D4214),

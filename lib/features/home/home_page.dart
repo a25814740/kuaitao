@@ -3,14 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gal/gal.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:kuaitao/app/theme/app_theme.dart';
-import 'package:kuaitao/core/constants/app_strings.dart';
 import 'package:kuaitao/core/widgets/app_bottom_nav_bar.dart';
 import 'package:kuaitao/core/widgets/app_page_header.dart';
 import 'package:kuaitao/core/widgets/branded_dialog.dart';
 import 'package:kuaitao/core/widgets/runnao_app_shell.dart';
 import 'package:kuaitao/core/widgets/runnao_mascot.dart';
+import 'package:kuaitao/core/widgets/surface_tile.dart';
 import 'package:kuaitao/features/home/off_duty_flow.dart';
 import 'package:kuaitao/shared/models/app_user.dart';
 import 'package:kuaitao/shared/models/escape_record.dart';
@@ -54,18 +55,18 @@ class _HomePageState extends ConsumerState<HomePage> {
     return RunnaoAppShell(
       appBar: AppPageHeader(
         eyebrow: 'RUNNAO MODE',
-        title: AppStrings.appName,
-        subtitle: '首頁只保留塊陶主流程，先判斷有沒有下班，再決定今天是倒數、早退，還是正式衝線。',
+        title: '塊陶啊！',
+        subtitle: '首頁只留下今天這次陶跑最重要的資訊，其他統計都放回我的頁面。',
         trailing: _buildClockPill(targetTime),
       ),
       child: authState.when(
         data: (user) => recordsAsync.when(
           data: (records) => _buildBody(user, records, targetTime),
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => Center(child: Text('紀錄讀取失敗：$error')),
+          error: (error, _) => Center(child: Text('載入紀錄失敗：$error')),
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text('登入狀態讀取失敗：$error')),
+        error: (error, _) => Center(child: Text('讀取帳號狀態失敗：$error')),
       ),
       bottomNavigationBar: const AppBottomNavBar(active: AppBottomNavItem.home),
     );
@@ -77,7 +78,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       children: [
         _buildMetaPill(DateFormat('M 月 d 日').format(_now)),
         const SizedBox(height: 8),
-        _buildMetaPill('下班 ${DateFormat('HH:mm').format(targetTime)}'),
+        _buildMetaPill('下班目標 ${DateFormat('HH:mm').format(targetTime)}'),
       ],
     );
   }
@@ -112,140 +113,202 @@ class _HomePageState extends ConsumerState<HomePage> {
     final waiting = remaining.inSeconds > 0;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
       children: [
-        Container(
-          decoration: AppTheme.heroDecoration,
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildStatusChip(
-                          isDoneToday
-                              ? '今天已塊陶'
-                              : waiting
-                                  ? '還沒下班'
-                                  : '可以衝線了',
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          isDoneToday
-                              ? '今天的戰績已鎖定'
-                              : waiting
-                                  ? '距離下班還有 ${formatDurationLabel(remaining)}'
-                                  : '已超過下班時間 ${formatDurationLabel(remaining.abs())}',
-                          style: const TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w900,
-                            height: 1.08,
-                            color: AppTheme.darkBrown,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          isDoneToday
-                              ? '想重按一次，先到紀錄頁刪除今天的紀錄。戰報與評分規則都搬到「我的」。'
-                              : '按鈕會先判斷下班了沒。還沒下班就顯示倒數與早退選項；超過 30 分鐘後改成加班提醒。',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFF6D2905),
-                            height: 1.6,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Container(
-                    width: 148,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF7EB),
-                      borderRadius: BorderRadius.circular(30),
-                      border:
-                          Border.all(color: const Color(0x389B3200), width: 3),
-                    ),
-                    child: Column(
-                      children: [
-                        const RunnaoMascot(size: 88),
-                        const SizedBox(height: 12),
-                        Text(
-                          isDoneToday
-                              ? '${todayRecord.score} 分'
-                              : formatDurationLabel(remaining.abs()),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w900,
-                            color: AppTheme.text,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          isDoneToday ? 'TODAY SCORE' : 'COUNTDOWN',
-                          style: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 2.2,
-                            color: Color(0xFF9B4900),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+        _buildTodayStatusTile(
+          todayRecord: todayRecord,
+          waiting: waiting,
+          remaining: remaining,
+        ),
+        const SizedBox(height: 16),
+        _buildMascotSummaryTile(
+          todayRecord: todayRecord,
+          waiting: waiting,
+          remaining: remaining,
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: _buildTimeTile(
+                '現在時間',
+                DateFormat('HH:mm:ss').format(_now),
               ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildTimeTile(
-                      AppStrings.currentTime,
-                      DateFormat('HH:mm:ss').format(_now),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildTimeTile(
-                      AppStrings.offDutyTime,
-                      DateFormat('HH:mm').format(targetTime),
-                    ),
-                  ),
-                ],
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildTimeTile(
+                '預計下班',
+                DateFormat('HH:mm').format(targetTime),
               ),
-              const SizedBox(height: 18),
-              _buildOffDutyButton(
-                enabled: !isDoneToday,
-                onTap: () => _handleOffDuty(
-                    user: user, records: records, targetTime: targetTime),
-              ),
-            ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        _buildOffDutyButton(
+          enabled: !isDoneToday,
+          onTap: () => _handleOffDuty(
+            user: user,
+            records: records,
+            targetTime: targetTime,
+          ),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: () => context.push('/history'),
+          icon: const Icon(Icons.history_rounded),
+          label: const Text('打開紀錄'),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(54),
+            side: const BorderSide(color: Color(0x33BF5515), width: 1.5),
+            backgroundColor: const Color(0xFFFFFAF1),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildStatusChip(String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF2D6),
-        borderRadius: BorderRadius.circular(999),
+  Widget _buildTodayStatusTile({
+    required EscapeRecord? todayRecord,
+    required bool waiting,
+    required Duration remaining,
+  }) {
+    final title = switch ((todayRecord != null, waiting)) {
+      (true, _) => '今天陶跑成功',
+      (false, true) => '今天還沒下班',
+      (false, false) => '已進入加班時段',
+    };
+
+    final body = switch ((todayRecord != null, waiting)) {
+      (true, _) => '今天的戰績已鎖定，除非你去紀錄頁刪掉今天那筆，不然今天不能再按一次。',
+      (false, true) =>
+        '距離下班還有 ${formatDurationLabel(remaining)}，時間到再按，或直接選擇早退。',
+      (false, false) =>
+        '你已經超過下班時間 ${formatDurationLabel(remaining.abs())}，現在按下去就會直接結算。',
+    };
+
+    return SurfaceTile(
+      outlineStrong: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF2D6),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w900,
+                color: Color(0xFF8C3B00),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w900,
+              height: 1.08,
+              color: AppTheme.darkBrown,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            body,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Color(0xFF6D2905),
+              height: 1.6,
+            ),
+          ),
+        ],
       ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w900,
-          color: Color(0xFF8C3B00),
-        ),
+    );
+  }
+
+  Widget _buildMascotSummaryTile({
+    required EscapeRecord? todayRecord,
+    required bool waiting,
+    required Duration remaining,
+  }) {
+    final title = todayRecord != null
+        ? '${todayRecord.score} 分'
+        : waiting
+            ? formatDurationLabel(remaining)
+            : formatDurationLabel(remaining.abs());
+
+    final subtitle = todayRecord != null
+        ? '今日分數已定案'
+        : waiting
+            ? '距離下班的倒數'
+            : '目前累積加班時間';
+
+    final description = todayRecord != null
+        ? '今天這次陶跑已經結算完成。'
+        : waiting
+            ? '人物在左邊，數字在右邊，現在終於不用擠成兩塊。'
+            : '超過下班時間後，會依加班長度切換不同彈窗。';
+
+    return SurfaceTile(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            width: 120,
+            height: 120,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF7EB),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: const Color(0x389B3200), width: 3),
+            ),
+            alignment: Alignment.center,
+            child: const RunnaoMascot(size: 84),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w900,
+                    color: AppTheme.text,
+                    height: 1.05,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.8,
+                    color: Color(0xFF9B4900),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  description,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF8D4214),
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -293,7 +356,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         duration: const Duration(milliseconds: 180),
         opacity: enabled ? 1 : 0.55,
         child: Container(
-          height: 84,
+          height: 80,
           width: double.infinity,
           decoration: BoxDecoration(
             color: const Color(0xFFFFF9F0),
@@ -314,7 +377,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           ),
           child: Center(
             child: Text(
-              enabled ? AppStrings.offDutyAction : '今天已塊陶',
+              enabled ? '塊陶啊！！' : '今天已鎖定',
               style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w900,
@@ -334,7 +397,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   }) async {
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('請先登入再開始記錄。')),
+        const SnackBar(content: Text('請先登入，再開始今天的陶跑。')),
       );
       return;
     }
@@ -427,7 +490,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('繼續上班'),
+            child: const Text('乖乖上班'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -509,15 +572,16 @@ class _HomePageState extends ConsumerState<HomePage> {
               .toList(),
         ),
         actions: [
-          OutlinedButton.icon(
-            onPressed: () =>
-                _saveShareCard(user, result, actualTime, targetTime),
-            icon: const Icon(Icons.photo_library_outlined),
-            label: const Text('截圖分享'),
-          ),
+          if (result.allowShare)
+            OutlinedButton.icon(
+              onPressed: () =>
+                  _saveShareCard(user, result, actualTime, targetTime),
+              icon: const Icon(Icons.photo_library_outlined),
+              label: const Text('截圖分享'),
+            ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('收下戰報'),
+            child: const Text('收下戰績'),
           ),
         ],
       ),
@@ -571,7 +635,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('截圖儲存失敗：$error')),
+        SnackBar(content: Text('存圖失敗：$error')),
       );
     }
   }

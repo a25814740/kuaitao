@@ -4,7 +4,6 @@ import 'package:kuaitao/app/theme/app_theme.dart';
 
 enum AppBottomNavItem {
   home,
-  history,
   social,
   leaderboard,
   achievements,
@@ -27,12 +26,6 @@ class AppBottomNavBar extends StatelessWidget {
         icon: Icons.home_rounded,
         label: '首頁',
         route: '/home',
-      ),
-      _NavEntry(
-        item: AppBottomNavItem.history,
-        icon: Icons.history_rounded,
-        label: '紀錄',
-        route: '/history',
       ),
       _NavEntry(
         item: AppBottomNavItem.social,
@@ -61,17 +54,17 @@ class AppBottomNavBar extends StatelessWidget {
     ];
 
     return Container(
-      height: 76,
-      padding: const EdgeInsets.all(8),
+      height: 68,
+      padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: const Color(0xE6FFF7EB),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: const Color(0x2EA33B00), width: 3),
         boxShadow: const [
           BoxShadow(
             color: Color(0x428A2D1A),
-            offset: Offset(0, 16),
-            blurRadius: 40,
+            offset: Offset(0, 14),
+            blurRadius: 28,
           ),
         ],
       ),
@@ -107,15 +100,15 @@ class _BottomNavButton extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(18),
           onTap: active ? null : () => context.go(entry.route),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
             decoration: active
                 ? BoxDecoration(
                     color: AppTheme.primaryOrange,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(18),
                     boxShadow: const [
                       BoxShadow(
                         color: Color(0x3DB74600),
@@ -134,7 +127,7 @@ class _BottomNavButton extends StatelessWidget {
                   size: 18,
                   color: active ? Colors.white : const Color(0xFF9B4307),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(

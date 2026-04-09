@@ -17,6 +17,14 @@ flutter test
 - `flutter test`
   - 6 tests 全數通過
 
+## 2026-04-09 Main layout 驗證
+
+- `flutter analyze`
+  - 無 error
+  - 目前為 105 個既有 lint / info，這輪修正沒有留下新的 compile error
+- `flutter test`
+  - 6 tests 全數通過
+
 ## 什麼情況一定要跑 `build_runner`
 
 只要你碰到以下任一類型，就要先跑：

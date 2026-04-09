@@ -27,7 +27,6 @@ GoRouter router(RouterRef ref) {
   return GoRouter(
     initialLocation: '/splash',
     redirect: (context, state) {
-      // Avoid redirect churn while the session is still restoring.
       if (authState.isLoading) {
         return null;
       }

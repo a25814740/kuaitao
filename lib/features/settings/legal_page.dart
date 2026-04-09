@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:kuaitao/app/theme/app_theme.dart';
-import 'package:kuaitao/core/constants/app_strings.dart';
 import 'package:kuaitao/core/widgets/app_page_header.dart';
 import 'package:kuaitao/core/widgets/runnao_app_shell.dart';
 import 'package:kuaitao/core/widgets/surface_tile.dart';
@@ -17,16 +16,17 @@ class LegalPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sections = _buildSections(title);
+    final sections = _buildSections(title, content);
 
     return RunnaoAppShell(
       appBar: AppPageHeader(
-        eyebrow: title == AppStrings.termsTitle ? 'TERMS' : 'PRIVACY',
+        eyebrow: title == '服務條款' ? 'TERMS' : 'PRIVACY',
         title: title,
-        subtitle: '內容沿用 App 的品牌語言，不再跳成另一種系統頁風格。',
+        subtitle: '法務頁面也維持固定頁首與返回按鈕，避免讀一讀整頁飄走。',
+        showBackButton: true,
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
           ...sections.map(
             (section) => Padding(
@@ -59,9 +59,9 @@ class LegalPage extends StatelessWidget {
             ),
           ),
           SurfaceTile(
-            child: Text(
+            child: const Text(
               '最後更新：2026-04-09',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: Color(0xFF8D4214),
@@ -73,36 +73,43 @@ class LegalPage extends StatelessWidget {
     );
   }
 
-  List<_LegalSection> _buildSections(String title) {
-    if (title == AppStrings.privacyTitle) {
+  List<_LegalSection> _buildSections(
+      String currentTitle, String fallbackContent) {
+    if (currentTitle == '隱私權政策') {
       return const [
         _LegalSection(
-          '我們記錄什麼',
-          '我們會保存你主動建立的帳號資訊、下班紀錄、分數與你主動發佈到社交牆的內容。沒有分享出去的戰績，不會平白變成公開排行榜素材。',
+          '我們收集什麼',
+          '目前僅使用登入資訊、逃脫紀錄與基礎偏好設定來完成 App 主要功能。',
         ),
         _LegalSection(
-          '資料怎麼用',
-          '這些資料主要用來生成你的個人戰報、排行榜、朋友互動與提醒。若未來接上分析工具，也只會拿來改善產品體驗，不會把你的下班秘密拿去做奇怪的事。',
+          '資料如何被使用',
+          '資料會用於顯示首頁結算、排行榜、個人戰報與通知偏好。尚未落地的社交 schema 不會在 live mode 假裝存在。',
         ),
         _LegalSection(
-          '你可以控制什麼',
-          '你可以刪除紀錄、調整通知、選擇是否分享內容。如果未來接上更多社交能力，仍會優先以可關閉、可刪除、可理解為原則。',
+          '你可以做的事',
+          '你可以透過設定頁調整偏好，並在紀錄頁刪除本地戰績資料。後續若加入更完整帳號刪除流程，這裡會再補上。',
         ),
       ];
     }
 
+    if (fallbackContent.isNotEmpty &&
+        fallbackContent != 'This is the terms content placeholder.' &&
+        fallbackContent != 'This is the privacy content placeholder.') {
+      return [_LegalSection(currentTitle, fallbackContent)];
+    }
+
     return const [
       _LegalSection(
-        '使用前提',
-        '本 App 只負責記錄你何時按下「塊陶啊!!」。任何因準時下班、提早下班或加班後才逃出來所引發的職場後果，仍需要你自己判斷現場情勢。',
+        '使用原則',
+        '塊陶啊！主要提供下班結算、紀錄追蹤與社交互動展示。請不要將它視為正式出勤系統。',
       ),
       _LegalSection(
-        '戰績與分享',
-        '你可以把戰績存到相簿、分享出去，也可以只留在自己的紀錄裡。若你把戰報發到社交牆，代表你願意讓朋友看到那次的分數與留言。',
+        '分享與內容',
+        '你自行發出的貼文與分享卡內容由你負責。目前社交功能仍有 mock 成分，後續若接入正式後端政策，會在此更新。',
       ),
       _LegalSection(
-        '系統限制',
-        '若因網路、裝置時間或權限問題導致紀錄與你預期略有落差，系統會盡量保留可理解的結果，但不保證每一秒都像法庭筆錄一樣精準。',
+        '功能狀態',
+        '部分功能仍在開發中，例如原生通知排程與完整好友 schema。未完成功能會以文件與 UI 明確標示，不會假裝已上線。',
       ),
     ];
   }

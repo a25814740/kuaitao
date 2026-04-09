@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:kuaitao/app/theme/app_theme.dart';
-import 'package:kuaitao/core/widgets/app_bottom_nav_bar.dart';
 import 'package:kuaitao/core/widgets/app_page_header.dart';
 import 'package:kuaitao/core/widgets/bento_tile.dart';
 import 'package:kuaitao/core/widgets/branded_dialog.dart';
@@ -22,16 +21,15 @@ class HistoryPage extends ConsumerWidget {
     return RunnaoAppShell(
       appBar: const AppPageHeader(
         eyebrow: 'ESCAPE TIMELINE',
-        title: '紀錄頁',
-        subtitle: '刪掉今天的紀錄後，首頁的「塊陶啊!!」才會重新開放。',
+        title: '紀錄',
+        subtitle: '刪掉今天的那筆紀錄，就能重新開放首頁的塊陶按鈕。',
+        showBackButton: true,
       ),
       child: recordsAsync.when(
         data: (records) => _buildBody(context, ref, records),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text('紀錄讀取失敗：$error')),
+        error: (error, _) => Center(child: Text('讀取紀錄失敗：$error')),
       ),
-      bottomNavigationBar:
-          const AppBottomNavBar(active: AppBottomNavItem.history),
     );
   }
 
@@ -43,7 +41,7 @@ class HistoryPage extends ConsumerWidget {
     if (records.isEmpty) {
       return const Center(
         child: Text(
-          '還沒有任何塊陶紀錄，先去首頁按下第一筆吧。',
+          '目前還沒有紀錄，先從首頁完成今天的陶跑再回來看。',
           style: TextStyle(fontSize: 15, color: Color(0xFF8D4214)),
         ),
       );
@@ -55,7 +53,7 @@ class HistoryPage extends ConsumerWidget {
             .round();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       children: [
         Row(
           children: [
@@ -64,7 +62,7 @@ class HistoryPage extends ConsumerWidget {
                 type: 'a',
                 label: '逃脫次數',
                 value: '${records.length} 次',
-                sub: '目前累積',
+                sub: '累積紀錄',
               ),
             ),
             const SizedBox(width: 12),
@@ -73,7 +71,7 @@ class HistoryPage extends ConsumerWidget {
                 type: 'b',
                 label: '平均分數',
                 value: '$averageScore 分',
-                sub: '所有紀錄平均',
+                sub: '整體表現',
               ),
             ),
           ],
@@ -102,12 +100,12 @@ class HistoryPage extends ConsumerWidget {
       context: context,
       builder: (dialogContext) => BrandedDialog(
         eyebrow: '刪除紀錄',
-        title: '確定要刪掉這筆戰績嗎？',
+        title: '確定要刪掉這筆紀錄嗎？',
         icon: Icons.delete_outline_rounded,
         content: Text(
           isSameDay(record.actualTime, DateTime.now())
-              ? '這是今天的紀錄。刪掉之後，首頁的「塊陶啊!!」會重新開放。'
-              : '刪掉後就不會再出現在歷史與我的頁戰報中。',
+              ? '刪掉今天這筆後，首頁的塊陶按鈕會重新開放。'
+              : '這會移除這筆歷史紀錄，但不會影響今天的按鈕狀態。',
           style: const TextStyle(
             fontSize: 15,
             color: AppTheme.text2,
@@ -156,8 +154,8 @@ class _RecordTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final statusLabel = switch (record.status) {
       'early' => '提早下班',
-      'late' => '加班後才塊陶',
-      _ => '準時衝線',
+      'late' => '加班後才跑',
+      _ => '準時陶跑',
     };
 
     return SurfaceTile(
@@ -182,7 +180,9 @@ class _RecordTile extends StatelessWidget {
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFFFF2D6),
                           borderRadius: BorderRadius.circular(999),
@@ -202,14 +202,18 @@ class _RecordTile extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   statusLabel,
-                  style:
-                      const TextStyle(fontSize: 13, color: Color(0xFF8D4214)),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF8D4214),
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   '時間差 ${formatDurationLabel(record.diff.abs())}',
-                  style:
-                      const TextStyle(fontSize: 12, color: Color(0xFF9B4900)),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF9B4900),
+                  ),
                 ),
               ],
             ),

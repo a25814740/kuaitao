@@ -19,10 +19,11 @@ class NotificationSettingsPage extends ConsumerWidget {
       appBar: const AppPageHeader(
         eyebrow: 'NOTIFICATIONS',
         title: '通知設定',
-        subtitle: '提醒 UI 先和品牌一致，未來接入真正的系統通知時直接沿用。',
+        subtitle: '目前先管理提醒開關，等原生排程接上後這裡會直接控制真通知。',
+        showBackButton: true,
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
           SurfaceTile(
             outlineStrong: true,
@@ -37,7 +38,7 @@ class NotificationSettingsPage extends ConsumerWidget {
               children: [
                 _NotificationRow(
                   title: '每日下班提醒',
-                  subtitle: '在你設定的下班時間前提醒今天該衝線了。',
+                  subtitle: '在下班時間送出提醒',
                   value: preferences.dailyReminder,
                   onChanged: (value) => ref
                       .read(notificationPreferencesControllerProvider.notifier)
@@ -45,15 +46,15 @@ class NotificationSettingsPage extends ConsumerWidget {
                 ),
                 _NotificationRow(
                   title: '最後衝刺提醒',
-                  subtitle: '下班前 10 分鐘提醒，避免差一秒錯過高分區。',
+                  subtitle: '下班前 10 分鐘提醒你準備陶跑',
                   value: preferences.sprintReminder,
                   onChanged: (value) => ref
                       .read(notificationPreferencesControllerProvider.notifier)
                       .updateSprintReminder(value),
                 ),
                 _NotificationRow(
-                  title: '朋友連勝 nudges',
-                  subtitle: '朋友還沒打卡時提醒你去敲他一下。',
+                  title: '好友 nudges',
+                  subtitle: '好友還沒動時發送提醒示意',
                   value: preferences.friendNudge,
                   onChanged: (value) => ref
                       .read(notificationPreferencesControllerProvider.notifier)
@@ -88,7 +89,7 @@ class _PreviewCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          '提醒預覽',
+          '通知預覽',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w900,

@@ -20,10 +20,11 @@ class SettingsPage extends ConsumerWidget {
       appBar: const AppPageHeader(
         eyebrow: 'SETTINGS',
         title: '設定',
-        subtitle: '所有個人設定都收在這裡，維持和主 App 一樣的橘色品牌節奏。',
+        subtitle: '齒輪裡只放設定相關內容，主頁面不再塞這些入口。',
+        showBackButton: true,
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
           SurfaceTile(
             outlineStrong: true,
@@ -51,14 +52,14 @@ class SettingsPage extends ConsumerWidget {
                 ),
                 _SettingsRow(
                   icon: Icons.shield_outlined,
-                  title: '帳號與安全性',
-                  subtitle: '修改密碼與登入安全設定',
+                  title: '帳號安全',
+                  subtitle: '更新密碼與帳號保護資訊',
                   onTap: () => context.push('/settings/security'),
                 ),
                 _SettingsRow(
                   icon: Icons.notifications_none_rounded,
                   title: '通知設定',
-                  subtitle: '提醒、衝刺與朋友 nudges',
+                  subtitle: '管理提醒與好友 nudges',
                   onTap: () => context.push('/settings/notifications'),
                   isLast: true,
                 ),
@@ -72,7 +73,7 @@ class SettingsPage extends ConsumerWidget {
                 _SettingsRow(
                   icon: Icons.description_outlined,
                   title: '服務條款',
-                  subtitle: '查看 App 的使用規範',
+                  subtitle: '查看 App 使用規則',
                   onTap: () => context.push('/legal/terms'),
                 ),
                 _SettingsRow(
@@ -83,7 +84,7 @@ class SettingsPage extends ConsumerWidget {
                 ),
                 const _SettingsRow(
                   icon: Icons.info_outline_rounded,
-                  title: '目前版本',
+                  title: '版本資訊',
                   subtitle: '0.1.0+1',
                   isStatic: true,
                   isLast: true,
@@ -96,7 +97,7 @@ class SettingsPage extends ConsumerWidget {
             child: _SettingsRow(
               icon: Icons.logout_rounded,
               title: '登出',
-              subtitle: '離開目前帳號',
+              subtitle: '結束目前帳號登入',
               iconColor: const Color(0xFFC94532),
               titleColor: const Color(0xFFC94532),
               isLast: true,
@@ -113,10 +114,10 @@ class SettingsPage extends ConsumerWidget {
       context: context,
       builder: (dialogContext) => BrandedDialog(
         eyebrow: '登出帳號',
-        title: '確定要先離開一下嗎？',
+        title: '確定要登出嗎？',
         icon: Icons.logout_rounded,
         content: const Text(
-          '登出後會回到歡迎頁。你的下班紀錄不會被清掉，但需要重新登入。',
+          '登出後會回到登入入口，但本地紀錄不會被清掉。',
           style: TextStyle(fontSize: 15, color: AppTheme.text2, height: 1.6),
         ),
         actions: [

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:intl/intl.dart';
 import 'package:kuaitao/app/theme/app_theme.dart';
 import 'package:kuaitao/core/widgets/app_bottom_nav_bar.dart';
@@ -12,6 +11,7 @@ import 'package:kuaitao/services/social/social_service.dart';
 import 'package:kuaitao/shared/models/app_user.dart';
 import 'package:kuaitao/shared/providers/auth_providers.dart';
 import 'package:kuaitao/shared/providers/data_providers.dart';
+import 'package:share_plus/share_plus.dart';
 
 class SocialFeedPage extends ConsumerStatefulWidget {
   const SocialFeedPage({super.key});
@@ -39,11 +39,11 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
       appBar: AppPageHeader(
         eyebrow: 'SOCIAL WALL',
         title: '好友社交牆',
-        subtitle: 'Shared streaks、好友列表與動態都集中在這裡。右上角固定放加好友入口。',
+        subtitle: '加好友在右上角，Shared Streaks 和好友列表都保留在固定標題下方。',
         trailing: IconButton(
           onPressed: () {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('加好友流程待接後端 schema。')),
+              const SnackBar(content: Text('好友 schema 還是 mock，先用目前清單示意。')),
             );
           },
           icon: const Icon(
@@ -54,7 +54,7 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
       ),
       child: feedAsync.when(
         data: (posts) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
           children: [
             _buildSharedStreaks(streaksAsync),
             const SizedBox(height: 16),
@@ -75,7 +75,7 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
             if (posts.isEmpty)
               const SurfaceTile(
                 child: Text(
-                  '目前還沒有朋友動態，等第一筆分享出現，這裡就會熱鬧起來。',
+                  '目前還沒有貼文，先發一篇今日戰況，讓好友看到你的逃脫紀錄。',
                   style: TextStyle(fontSize: 14, color: Color(0xFF8D4214)),
                 ),
               )
@@ -89,7 +89,7 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
           ],
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text('動態讀取失敗：$error')),
+        error: (error, _) => Center(child: Text('讀取社交牆失敗：$error')),
       ),
       bottomNavigationBar:
           const AppBottomNavBar(active: AppBottomNavItem.social),
@@ -115,20 +115,18 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
               ),
             ),
             const SizedBox(height: 12),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: streaks
-                    .map(
-                      (streak) => Padding(
-                        padding: const EdgeInsets.only(right: 12),
-                        child: SizedBox(
-                          width: 240,
-                          child: _buildStreakCard(streak),
-                        ),
-                      ),
-                    )
-                    .toList(),
+            SizedBox(
+              height: 142,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: streaks.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (context, index) {
+                  return SizedBox(
+                    width: 240,
+                    child: _buildStreakCard(streaks[index]),
+                  );
+                },
               ),
             ),
           ],
@@ -157,23 +155,23 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
           if (friends.isEmpty)
             const SurfaceTile(
               child: Text(
-                '目前還沒有好友。等後端 schema 補齊後，右上角的加好友按鈕就會接上真正流程。',
+                '目前還沒有好友資料。等真正的 friends schema 落地後，這裡會顯示可互動的名單。',
                 style: TextStyle(
-                    fontSize: 14, color: Color(0xFF8D4214), height: 1.6),
+                  fontSize: 14,
+                  color: Color(0xFF8D4214),
+                  height: 1.6,
+                ),
               ),
             )
           else
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: friends
-                    .map(
-                      (friend) => Padding(
-                        padding: const EdgeInsets.only(right: 12),
-                        child: _buildFriendCard(friend),
-                      ),
-                    )
-                    .toList(),
+            SizedBox(
+              height: 90,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: friends.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (context, index) =>
+                    _buildFriendCard(friends[index]),
               ),
             ),
         ],
@@ -209,7 +207,7 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
                 child: TextField(
                   controller: _postController,
                   decoration: const InputDecoration(
-                    hintText: '分享一下你今天的塊陶心情...',
+                    hintText: '分享一下今天的陶跑狀態...',
                     border: InputBorder.none,
                   ),
                 ),
@@ -225,8 +223,8 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
           Wrap(
             spacing: 8,
             children: const [
-              _TagChip('#準時衝線'),
-              _TagChip('#今天有逃'),
+              _TagChip('#準時下班'),
+              _TagChip('#今日陶跑'),
               _TagChip('#塊陶啊'),
             ],
           ),
@@ -244,7 +242,7 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
     final post = Post(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       userId: user.id,
-      userName: user.displayName ?? '匿名塊陶者',
+      userName: user.displayName ?? '匿名陶跑者',
       content: _postController.text.trim(),
       type: 'manual',
       likesCount: 0,
@@ -259,8 +257,9 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
 
   Widget _buildFriendCard(AppUser friend) {
     return SurfaceTile(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       child: SizedBox(
-        width: 150,
+        width: 156,
         child: Row(
           children: [
             CircleAvatar(
@@ -310,7 +309,7 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      post.userName ?? '匿名塊陶者',
+                      post.userName ?? '匿名陶跑者',
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
@@ -320,7 +319,9 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
                     Text(
                       DateFormat('MM/dd HH:mm').format(post.createdAt),
                       style: const TextStyle(
-                          fontSize: 12, color: Color(0xFF8D4214)),
+                        fontSize: 12,
+                        color: Color(0xFF8D4214),
+                      ),
                     ),
                   ],
                 ),
@@ -332,7 +333,10 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
           Text(
             post.content,
             style: const TextStyle(
-                fontSize: 15, height: 1.6, color: Color(0xFF5F1D00)),
+              fontSize: 15,
+              height: 1.6,
+              color: Color(0xFF5F1D00),
+            ),
           ),
           const SizedBox(height: 16),
           Wrap(
@@ -403,7 +407,7 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
                     return;
                   }
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('留言功能目前先用 mock comment 佔位。')),
+                    const SnackBar(content: Text('已新增一則示意留言。')),
                   );
                 },
               ),
@@ -411,8 +415,8 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
               IconButton(
                 onPressed: () {
                   Share.share(
-                    '${post.userName ?? '匿名塊陶者'}：${post.content}',
-                    subject: '塊陶啊!! 社交牆分享',
+                    '${post.userName ?? '匿名陶跑者'}：${post.content}',
+                    subject: '塊陶啊！社交牆分享',
                   );
                 },
                 icon: const Icon(Icons.share_rounded),
@@ -426,7 +430,7 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
   }
 
   Widget _buildTypeBadge(String type) {
-    final label = type == 'record_share' ? '戰績分享' : '動態';
+    final label = type == 'record_share' ? '戰報分享' : '貼文';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -476,11 +480,14 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
           Text(
             streak.subtitle,
             style: const TextStyle(
-                fontSize: 12, color: Color(0xFF8D4214), height: 1.5),
+              fontSize: 12,
+              color: Color(0xFF8D4214),
+              height: 1.5,
+            ),
           ),
           const SizedBox(height: 12),
           Text(
-            streak.needsNudge ? '今天還沒打卡，適合去敲一下。' : '連勝進行中，保持這個節奏。',
+            streak.needsNudge ? '今天還沒動，可以提醒一下。' : '節奏穩穩的，繼續保持。',
             style: const TextStyle(fontSize: 12, color: Color(0xFF9B4900)),
           ),
         ],
