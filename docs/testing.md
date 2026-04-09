@@ -65,3 +65,8 @@ flutter test
   - 右上角加好友入口存在
 - Settings / Legal
   - 設定、通知、帳號安全、條款、隱私頁都沿用主 App 殼層與樣式
+## 2026-04-09 Header overflow 驗證
+
+- `flutter analyze`
+  - 無 error
+  - 目前為 104 個既有 lint / info

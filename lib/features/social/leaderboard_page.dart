@@ -15,7 +15,9 @@ class LeaderboardPage extends ConsumerWidget {
     return DefaultTabController(
       length: 3,
       child: RunnaoAppShell(
-        appBar: _LeaderboardHeader(),
+        appBar: const _LeaderboardHeader(),
+        bottomNavigationBar:
+            const AppBottomNavBar(active: AppBottomNavItem.leaderboard),
         child: TabBarView(
           children: [
             _LeaderboardTab(provider: globalLeaderboardProvider),
@@ -23,8 +25,6 @@ class LeaderboardPage extends ConsumerWidget {
             _LeaderboardTab(provider: weeklyLeaderboardProvider),
           ],
         ),
-        bottomNavigationBar:
-            const AppBottomNavBar(active: AppBottomNavItem.leaderboard),
       ),
     );
   }
@@ -32,17 +32,20 @@ class LeaderboardPage extends ConsumerWidget {
 
 class _LeaderboardHeader extends StatelessWidget
     implements PreferredSizeWidget {
+  const _LeaderboardHeader();
+
   @override
-  Size get preferredSize => const Size.fromHeight(172);
+  Size get preferredSize => const Size.fromHeight(196);
 
   @override
   Widget build(BuildContext context) {
     return PreferredSize(
       preferredSize: preferredSize,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
               'RANKING SYSTEM',
@@ -87,7 +90,9 @@ class _LeaderboardHeader extends StatelessWidget
             ),
             const SizedBox(height: 6),
             const Text(
-              '只有 Top Escapers 區塊會捲動，上方分頁和我的名次都固定在同一個視線裡。',
+              '只有 Top Escapers 會捲動，上方說明、分頁和你的名次會固定在可視範圍內。',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 12,
                 color: Color(0xFF7A3208),

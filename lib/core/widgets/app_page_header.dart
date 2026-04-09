@@ -9,6 +9,7 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
   final double height;
   final bool showBackButton;
   final VoidCallback? onBack;
+  final int subtitleMaxLines;
 
   const AppPageHeader({
     super.key,
@@ -16,9 +17,10 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     required this.subtitle,
     this.trailing,
-    this.height = 132,
+    this.height = 172,
     this.showBackButton = false,
     this.onBack,
+    this.subtitleMaxLines = 2,
   });
 
   @override
@@ -29,14 +31,16 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
     return PreferredSize(
       preferredSize: preferredSize,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             if (showBackButton || trailing != null)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (showBackButton)
                       _HeaderBackButton(
@@ -110,6 +114,8 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
             const SizedBox(height: 6),
             Text(
               subtitle,
+              maxLines: subtitleMaxLines,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontSize: 12,
                 color: Color(0xFF7A3208),
