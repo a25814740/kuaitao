@@ -1,0 +1,40 @@
+### Node
+node_modules/
+dist/
+
+### Env (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+### Dart / Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+coverage/
+
+### IDE
+.idea/
+.vscode/
+*.iml
+
+### OS
+.DS_Store
+Thumbs.db
+
+### Android
+android/local.properties
+
+### iOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/ephemeral/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/Flutter.podspec
+
+### Local/agent artifacts
+.agent/
+tmp/
+analyze_output.txt

@@ -1,0 +1,69 @@
+name: kuaitao
+description: Initialize project structure for AI-agent-driven development workflow.
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  
+  # State Management
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.5
+
+  # Routing
+  go_router: ^14.0.0
+
+  # Network
+  dio: ^5.4.3+1
+
+  # Storage
+  flutter_secure_storage: ^9.0.0
+  shared_preferences: ^2.2.2
+
+  # Environment
+  flutter_dotenv: ^5.1.0
+
+  # Utils
+  hooks_riverpod: ^2.5.1
+  flutter_hooks: ^0.20.5
+  freezed_annotation: ^2.4.1
+  json_annotation: ^4.8.1
+  intl: ^0.20.2
+  logger: ^2.0.2+1
+  uuid: ^4.3.3
+  google_fonts: ^6.2.0
+  share_plus: ^10.0.2
+
+  # Auth (Integration points)
+  supabase_flutter: ^2.5.0
+  google_sign_in: ^6.2.1
+  sign_in_with_apple: ^6.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+  
+  # Code Generation
+  build_runner: ^2.4.8
+  riverpod_generator: ^2.3.9
+  freezed: ^2.4.7
+  json_serializable: ^6.7.1
+
+flutter:
+  uses-material-design: true
+  
+  # Assets
+  assets:
+    - assets/images/
+    - assets/icons/
+    - .env
+    - .env.local
+
+  # Localizations
+  generate: true

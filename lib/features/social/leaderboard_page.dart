@@ -1,0 +1,220 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kuaitao/app/theme/app_theme.dart';
+import 'package:kuaitao/core/widgets/surface_tile.dart';
+import 'package:kuaitao/core/widgets/runnao_app_shell.dart';
+import 'package:kuaitao/features/social/social_providers.dart';
+import 'package:kuaitao/services/social/leaderboard_service.dart';
+
+class LeaderboardPage extends ConsumerWidget {
+  const LeaderboardPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return DefaultTabController(
+      length: 3,
+      child: RunnaoAppShell(
+        appBar: _buildAppBar(context),
+        child: TabBarView(
+          children: [
+            _buildRankList(context, ref, globalLeaderboardProvider),
+            _buildRankList(context, ref, friendLeaderboardProvider),
+            _buildRankList(context, ref, weeklyLeaderboardProvider),
+          ],
+        ),
+        bottomNavigationBar: _buildBottomNav(context),
+      ),
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar(BuildContext context) {
+    return PreferredSize(
+      preferredSize: const Size.fromHeight(160),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('RANKING SYSTEM', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 3, color: Color(0xB3A94000))),
+            const SizedBox(height: 4),
+            Stack(
+              children: [
+                Text('衝線排行榜', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: const Color(0xFF8F2F00), letterSpacing: -1.0, shadows: const [Shadow(offset: Offset(3, 3), color: Color(0xFF8F2F00))])),
+                Text('衝線排行榜', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -1.0, shadows: const [
+                  Shadow(offset: Offset(2, 2), color: Color(0xFF8F2F00)),
+                  Shadow(offset: Offset(-2, 2), color: Color(0xFF8F2F00)),
+                  Shadow(offset: Offset(2, -2), color: Color(0xFF8F2F00)),
+                  Shadow(offset: Offset(-2, -2), color: Color(0xFF8F2F00)),
+                ])),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Container(
+              height: 48,
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(color: const Color(0x1FBF5515), borderRadius: BorderRadius.circular(16)),
+              child: TabBar(
+                dividerColor: Colors.transparent,
+                indicatorSize: TabBarIndicatorSize.tab,
+                indicator: BoxDecoration(color: const Color(0xFFFF7F1F), borderRadius: BorderRadius.circular(12), boxShadow: const [BoxShadow(color: Color(0x3DB74600), offset: Offset(0, 4), blurRadius: 10)]),
+                labelColor: Colors.white,
+                unselectedLabelColor: const Color(0xFF9B4307),
+                labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+                unselectedLabelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                tabs: const [
+                  Tab(text: '全站'),
+                  Tab(text: '好友'),
+                  Tab(text: '本週'),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRankList(BuildContext context, WidgetRef ref, ProviderListenable<AsyncValue<List<LeaderboardEntry>>> provider) {
+    final listAsync = ref.watch(provider);
+    final myRankAsync = ref.watch(myRankingProvider);
+
+    return listAsync.when(
+      data: (entries) => ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
+        children: [
+          myRankAsync.when(
+            data: (myEntry) => myEntry != null ? _buildMyRankSection(myEntry) : const SizedBox.shrink(),
+            loading: () => const SizedBox.shrink(),
+            error: (_, __) => const SizedBox.shrink(),
+          ),
+          const Text('TOP ESCAPERS', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFFAA4B0A), letterSpacing: 2)),
+          const SizedBox(height: 12),
+          ...entries.map((entry) => Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _buildRankTile(entry),
+          )),
+        ],
+      ),
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (err, stack) => Center(child: Text('Error: $err')),
+    );
+  }
+
+  Widget _buildMyRankSection(LeaderboardEntry myEntry) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('YOUR POSITION', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFFAA4B0A), letterSpacing: 2)),
+        const SizedBox(height: 12),
+        SurfaceTile(
+          outlineStrong: true,
+          child: Row(
+            children: [
+              _buildRankBadge(myEntry.rank, isMe: true),
+              const SizedBox(width: 16),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('你目前的排名', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: AppTheme.text)),
+                Text('再逃脫 1 次即可提升排名', style: const TextStyle(fontSize: 12, color: Color(0xFF8D4214))),
+              ])),
+              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Text('${myEntry.totalEscapes}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFFFF7F1F))),
+                const Text('逃脫次數', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF994004))),
+              ]),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+
+  Widget _buildRankTile(LeaderboardEntry entry) {
+    return SurfaceTile(
+      child: Row(
+        children: [
+          _buildRankBadge(entry.rank),
+          const SizedBox(width: 16),
+          const CircleAvatar(radius: 18, backgroundColor: Color(0xFFD98D5A)),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(entry.displayName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: AppTheme.text)),
+            Text('Level ${entry.level}', style: const TextStyle(fontSize: 12, color: Color(0xFF8D4214))),
+          ])),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text('${entry.totalEscapes}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: entry.rank <= 3 ? const Color(0xFFFF7F1F) : AppTheme.text)),
+            const Text('逃脫次數', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF994004))),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRankBadge(int rank, {bool isMe = false}) {
+    Color color = const Color(0xFFFFF2D6);
+    Color textColor = const Color(0xFF8C3B00);
+    
+    if (rank == 1) {
+      color = const Color(0xFFFFD700);
+      textColor = Colors.white;
+    } else if (rank == 2) {
+      color = const Color(0xFFC0C0C0);
+      textColor = Colors.white;
+    } else if (rank == 3) {
+      color = const Color(0xFFCD7F32);
+      textColor = Colors.white;
+    } else if (isMe) {
+      color = const Color(0xFFFF7F1F);
+      textColor = Colors.white;
+    }
+
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2), boxShadow: [if (rank <= 3 || isMe) BoxShadow(color: color.withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 4))]),
+      alignment: Alignment.center,
+      child: Text('#$rank', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: textColor)),
+    );
+  }
+
+  Widget _buildBottomNav(BuildContext context) {
+    return Container(
+      height: 72,
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: const Color(0xE6FFF7EB),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: const Color(0x2EA33B00), width: 3),
+        boxShadow: const [BoxShadow(color: Color(0x428A2D1A), offset: Offset(0, 16), blurRadius: 40)],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _buildNavBtn('✨', '首頁', false, () => context.go('/home')),
+          _buildNavBtn('🕒', '紀錄', false, () => context.go('/history')),
+          _buildNavBtn('👥', '社交', false, () => context.go('/feeds')),
+          _buildNavBtn('🏆', '排行', true, () {}),
+          _buildNavBtn('🔥', '成就', false, () => context.go('/achievements')),
+          _buildNavBtn('🙂', '我的', false, () => context.go('/profile')),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNavBtn(String icon, String label, bool active, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5), // BUI Fix: Reduce vertical padding
+        decoration: active ? BoxDecoration(color: const Color(0xFFFF7F1F), borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x3DB74600), offset: Offset(0, 8), blurRadius: 18)]) : null,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(icon, style: const TextStyle(fontSize: 16)),
+            Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: active ? Colors.white : const Color(0xFF9B4307))),
+          ],
+        ),
+      ),
+    );
+  }
+}
