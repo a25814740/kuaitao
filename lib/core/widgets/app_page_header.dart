@@ -28,6 +28,8 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final showSideMeta = trailing != null && !showBackButton;
+
     return PreferredSize(
       preferredSize: preferredSize,
       child: Padding(
@@ -36,7 +38,7 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (showBackButton || trailing != null)
+            if (showBackButton || (trailing != null && !showSideMeta))
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Row(
@@ -55,72 +57,89 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
                   ],
                 ),
               ),
-            Text(
-              eyebrow,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 3,
-                color: Color(0xB3A94000),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Stack(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF8F2F00),
-                    letterSpacing: -1,
-                    shadows: [
-                      Shadow(
-                        offset: Offset(3, 3),
-                        color: Color(0xFF8F2F00),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        eyebrow,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 3,
+                          color: Color(0xB3A94000),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Stack(
+                        children: [
+                          Text(
+                            title,
+                            style: const TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF8F2F00),
+                              letterSpacing: -1,
+                              shadows: [
+                                Shadow(
+                                  offset: Offset(3, 3),
+                                  color: Color(0xFF8F2F00),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            title,
+                            style: const TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              letterSpacing: -1,
+                              shadows: [
+                                Shadow(
+                                  offset: Offset(2, 2),
+                                  color: Color(0xFF8F2F00),
+                                ),
+                                Shadow(
+                                  offset: Offset(-2, 2),
+                                  color: Color(0xFF8F2F00),
+                                ),
+                                Shadow(
+                                  offset: Offset(2, -2),
+                                  color: Color(0xFF8F2F00),
+                                ),
+                                Shadow(
+                                  offset: Offset(-2, -2),
+                                  color: Color(0xFF8F2F00),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        subtitle,
+                        maxLines: subtitleMaxLines,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF7A3208),
+                          height: 1.5,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                    letterSpacing: -1,
-                    shadows: [
-                      Shadow(
-                        offset: Offset(2, 2),
-                        color: Color(0xFF8F2F00),
-                      ),
-                      Shadow(
-                        offset: Offset(-2, 2),
-                        color: Color(0xFF8F2F00),
-                      ),
-                      Shadow(
-                        offset: Offset(2, -2),
-                        color: Color(0xFF8F2F00),
-                      ),
-                      Shadow(
-                        offset: Offset(-2, -2),
-                        color: Color(0xFF8F2F00),
-                      ),
-                    ],
-                  ),
-                ),
+                if (showSideMeta) ...[
+                  const SizedBox(width: 12),
+                  trailing!,
+                ],
               ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              subtitle,
-              maxLines: subtitleMaxLines,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12,
-                color: Color(0xFF7A3208),
-                height: 1.5,
-              ),
             ),
           ],
         ),
