@@ -27,25 +27,6 @@ class HomePage extends ConsumerStatefulWidget {
 }
 
 class _HomePageState extends ConsumerState<HomePage> {
-  late final Timer _timer;
-  DateTime _now = DateTime.now();
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) {
-        setState(() => _now = DateTime.now());
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer.cancel();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authStateProvider);
@@ -57,7 +38,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         eyebrow: 'RUNNAO MODE',
         title: '塊陶啊！',
         subtitle: '倒計時、結算、好友戰況，全部都在這裡。',
-        trailing: _buildClockPill(targetTime),
+        trailing: _ClockPill(targetTime: targetTime),
       ),
       child: authState.when(
         data: (user) => recordsAsync.when(
@@ -72,44 +53,15 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
   }
 
-  Widget _buildClockPill(DateTime targetTime) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        _buildMetaPill(DateFormat('M 月 d 日').format(_now)),
-        const SizedBox(height: 8),
-        _buildMetaPill('下班目標 ${DateFormat('HH:mm').format(targetTime)}'),
-      ],
-    );
-  }
-
-  Widget _buildMetaPill(String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFEBD2),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: const Color(0x33B44D16)),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          color: Color(0xFF8C3906),
-        ),
-      ),
-    );
-  }
-
   Widget _buildBody(
     AppUser? user,
     List<EscapeRecord> records,
     DateTime targetTime,
   ) {
-    final todayRecord = findTodayRecord(records, _now);
+    final now = DateTime.now();
+    final todayRecord = findTodayRecord(records, now);
     final isDoneToday = todayRecord != null;
-    final remaining = targetTime.difference(_now);
+    final remaining = targetTime.difference(now);
     final waiting = remaining.inSeconds > 0;
 
     return ListView(
@@ -129,12 +81,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(
-              child: _buildTimeTile(
-                '現在時間',
-                DateFormat('HH:mm:ss').format(_now),
-              ),
-            ),
+            const Expanded(child: _LiveClockTile()),
             const SizedBox(width: 12),
             Expanded(
               child: _buildTimeTile(
@@ -638,5 +585,127 @@ class _HomePageState extends ConsumerState<HomePage> {
         SnackBar(content: Text('存圖失敗：$error')),
       );
     }
+  }
+}
+
+// ── Isolated clock widgets ──────────────────────────────────────────────────
+// These own their own Timer so only the clock cells rebuild every second,
+// not the entire HomePage widget tree.
+
+class _ClockPill extends StatefulWidget {
+  final DateTime targetTime;
+  const _ClockPill({required this.targetTime});
+
+  @override
+  State<_ClockPill> createState() => _ClockPillState();
+}
+
+class _ClockPillState extends State<_ClockPill> {
+  late Timer _timer;
+  DateTime _now = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _now = DateTime.now());
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  Widget _pill(String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFEBD2),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: const Color(0x33B44D16)),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          color: Color(0xFF8C3906),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        _pill(DateFormat('M 月 d 日').format(_now)),
+        const SizedBox(height: 8),
+        _pill('下班目標 ${DateFormat('HH:mm').format(widget.targetTime)}'),
+      ],
+    );
+  }
+}
+
+class _LiveClockTile extends StatefulWidget {
+  const _LiveClockTile();
+
+  @override
+  State<_LiveClockTile> createState() => _LiveClockTileState();
+}
+
+class _LiveClockTileState extends State<_LiveClockTile> {
+  late Timer _timer;
+  DateTime _now = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _now = DateTime.now());
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF8EE),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0x1FBF5515), width: 2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            '現在時間',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFFA0480D),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            DateFormat('HH:mm:ss').format(_now),
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF3B1A00),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

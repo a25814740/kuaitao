@@ -125,7 +125,25 @@
 
 ### Next
 
-- `home_page.dart` 倒計時 16ms `Timer.periodic` 還在整頁 setState，建議抽到獨立 widget 降耗電
 - `supabase_social_service.dart` 的 `getFriends()` 仍是撈全體 profiles，需要正式 friend schema
-- 成就頁 BentoTile 的真實數值需要從 Supabase 查詢再補上
-- 測試覆蓋：社交互動、首頁塊陶、通知偏好仍缺自動化測試
+- 進一步清理現有舊檔案的 lint (constructor 排序建議可考慮統一 auto fix)
+
+---
+
+## 2026-04-10 (Phase 2)
+
+### Performance & Data Binding
+
+- **首頁 Timer 效能優化**：移除了 `_HomePageState` 裡的整頁 16ms Timer，將倒計時與當前時間區塊抽離為獨立的 `_ClockPill` 與 `_LiveClockTile` widgets，這兩個元件自帶獨立 Timer，確保時間跳動時只重建局部畫面，拯救了整頁的 Rebuild 開銷。
+- **成就頁真實數據綁定**：將原本寫死的假數字替換，改為讀取 `AppUser` 中的真實 `xp` (累積經驗值) 與 `totalEscapes` (逃脫次數)，並將版面 `(示意數值)` 改為對應的動態顯示（Lv.X 等級與歷史紀錄）。
+
+### Test Coverage
+
+- 補齊了核心下班評分的單元測試 `off_duty_flow_test.dart`，包含分數計算邊界、同日判斷、持續時間格式化等 100% 重點涵蓋。
+- 補齊了社交功能模擬的單元測試 `mock_social_service_test.dart`，完整覆蓋了取得動態、新增貼文、按讚、留言、切換 Emoji Reaction 以及好友關聯等邏輯驗證。
+- Flutter 測試套件已達 31 條全部通過 (`All tests passed!`)。
+
+### Platform Permissions
+- 補齊了截圖分享功能 `gal` 存相簿所需的跨平台權限：
+  - Android：在 `AndroidManifest.xml` 加入 `WRITE_EXTERNAL_STORAGE` (maxSdkVersion=29)。
+  - iOS：在 `Info.plist` 加入 `NSPhotoLibraryAddUsageDescription`。

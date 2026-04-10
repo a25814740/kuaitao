@@ -66,7 +66,7 @@ class SupabaseSocialService implements SocialService {
   @override
   Future<void> likePost(String postId) async {
     // Atomic increment usually requires an RPC or trigger
-    await _client.rpc('increment_likes', params: {'pid': postId});
+    await _client.rpc<void>('increment_likes', params: {'pid': postId});
   }
 
   @override

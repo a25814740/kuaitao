@@ -144,22 +144,22 @@ class AchievementsPage extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         Row(
-          children: const [
+          children: [
             Expanded(
               child: BentoTile(
                 type: 'c',
-                label: '成就總分',
-                value: '2,840',
-                sub: '(示意數值)',
+                label: '累積經驗值',
+                value: xp.toString(),
+                sub: 'Lv.$level 陶跑職人',
               ),
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Expanded(
               child: BentoTile(
                 type: 'd',
-                label: '獎盃收集度',
-                value: '18 / 45',
-                sub: '(示意數值)',
+                label: '逃脫次數',
+                value: '${user?.totalEscapes ?? 0} 次',
+                sub: '累積歷史',
               ),
             ),
           ],
