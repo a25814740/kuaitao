@@ -75,3 +75,57 @@
 - 調高共用 `AppPageHeader` 預設高度，避免首頁這類帶右上角資訊與副標的頁首再次溢出。
 - 副標限制為最多兩行，超出時自動截斷，避免長文案把整個標題區往下擠爆。
 - 排行榜自訂 header 同步加高到 196px，和共用頁首保持同一個安全範圍。
+
+---
+
+## 2026-04-10
+
+### Full code review & UX/copy pass
+
+**Bug 修復**
+
+- `home_page.dart`：修復 `_buildTodayStatusTile` 中 Container widget tree 結構錯誤（缺少 `),`），導致 Badge 和大標題之間沒有間距、且結構層級錯位。補上正確的 `SizedBox(height:14)`。
+- `home_page.dart`：`_buildMascotSummaryTile` 的 `description` 是開發備注（「人物在左邊，數字在右邊」）→ 替換為用戶說明文字。
+- `router.dart`：LegalPage content 傳入 `'This is the $type content placeholder.'`，若判斷邊界失效會洩漏給使用者 → 改為空字串。
+- `social_feed_page.dart`：「加好友」按鈕彈出的是 debug SnackBar（"schema 還是 mock..."）→ 替換為正式提示。
+- `social_feed_page.dart`：好友空狀態文字含技術術語（"friends schema 落地後"）→ 替換友善文字，並補上「尋找好友」CTA 按鈕。
+- `achievements_page.dart`：BentoTile 兩個數值（2,840 / 18/45）是 hardcode 假資料，沒有標示 → `sub` 改為 `(示意數值)`。
+- `history_page.dart`：沒有 `bottomNavigationBar`，切到紀錄頁後整個導覽列消失 → 補 `AppBottomNavBar`。
+- `settings_page.dart`：subtitle 含簡體字（应用、法务）→ 全改繁體。
+- 全站 9 個頁面 subtitle 是工程師 layout spec → 全部替換為用戶語言。
+
+**UX 改進**
+
+- `login_page.dart`：Mock 模式下登入頁補上測試帳號提示框（僅 `EnvConfig.useMock == true` 時顯示）。
+- `social_feed_page.dart`：發布貼文後補 `FocusScope.of(context).unfocus()` 收鍵盤。
+- 排行榜、成就頁面副標全部改為用戶視角說明。
+
+### Files changed
+
+- `lib/app/router.dart`
+- `lib/features/auth/login_page.dart`
+- `lib/features/gamification/achievements_page.dart`
+- `lib/features/home/home_page.dart`
+- `lib/features/profile/profile_page.dart`
+- `lib/features/records/history_page.dart`
+- `lib/features/settings/account_security_page.dart`
+- `lib/features/settings/settings_page.dart`
+- `lib/features/social/leaderboard_page.dart`
+- `lib/features/social/social_feed_page.dart`
+
+### Validation
+
+- `flutter analyze` → Exit code: 0，僅剩 2 個 `info`（constructor 排序，不影響功能）
+- 全部 widget tree 人工確認，無新增 error 或 warning
+- Commit：`fix: code review - UX copy, widget tree bug fixes, history nav, mock hints`
+
+### Blockers
+
+- 無新增 blocker
+
+### Next
+
+- `home_page.dart` 倒計時 16ms `Timer.periodic` 還在整頁 setState，建議抽到獨立 widget 降耗電
+- `supabase_social_service.dart` 的 `getFriends()` 仍是撈全體 profiles，需要正式 friend schema
+- 成就頁 BentoTile 的真實數值需要從 Supabase 查詢再補上
+- 測試覆蓋：社交互動、首頁塊陶、通知偏好仍缺自動化測試
