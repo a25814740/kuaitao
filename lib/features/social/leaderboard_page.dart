@@ -90,7 +90,7 @@ class _LeaderboardHeader extends StatelessWidget
             ),
             const SizedBox(height: 6),
             const Text(
-              '只有 Top Escapers 會捲動，上方說明、分頁和你的名次會固定在可視範圍內。',
+              '排名每日更新，上方顯示你的名次，上下滑動最高分數展示。',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

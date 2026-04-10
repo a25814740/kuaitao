@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:kuaitao/app/theme/app_theme.dart';
+import 'package:kuaitao/core/widgets/app_bottom_nav_bar.dart';
 import 'package:kuaitao/core/widgets/app_page_header.dart';
 import 'package:kuaitao/core/widgets/bento_tile.dart';
 import 'package:kuaitao/core/widgets/branded_dialog.dart';
@@ -22,9 +23,10 @@ class HistoryPage extends ConsumerWidget {
       appBar: const AppPageHeader(
         eyebrow: 'ESCAPE TIMELINE',
         title: '紀錄',
-        subtitle: '刪掉今天的那筆紀錄，就能重新開放首頁的塊陶按鈕。',
+        subtitle: '所有陶跑戰績按時間排列，刪掉今天那筆可重新開放按鈕。',
         showBackButton: true,
       ),
+      bottomNavigationBar: const AppBottomNavBar(active: AppBottomNavItem.home),
       child: recordsAsync.when(
         data: (records) => _buildBody(context, ref, records),
         loading: () => const Center(child: CircularProgressIndicator()),

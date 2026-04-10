@@ -17,7 +17,7 @@ class AchievementsPage extends ConsumerWidget {
       appBar: const AppPageHeader(
         eyebrow: 'ACHIEVEMENT SYSTEM',
         title: '成就系統',
-        subtitle: '這裡放等級、進度條和獎盃牆，版面改短一點，避免底部再被導覽列擠爆。',
+        subtitle: '等級、經驗值、獎盃進度全在這裡，持續累積分數就會升級。',
       ),
       child: _buildBody(ref),
       bottomNavigationBar:
@@ -150,7 +150,7 @@ class AchievementsPage extends ConsumerWidget {
                 type: 'c',
                 label: '成就總分',
                 value: '2,840',
-                sub: '本季提升 15%',
+                sub: '(示意數值)',
               ),
             ),
             SizedBox(width: 12),
@@ -159,7 +159,7 @@ class AchievementsPage extends ConsumerWidget {
                 type: 'd',
                 label: '獎盃收集度',
                 value: '18 / 45',
-                sub: '還能再衝',
+                sub: '(示意數值)',
               ),
             ),
           ],

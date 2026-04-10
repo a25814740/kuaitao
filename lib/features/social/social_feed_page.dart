@@ -39,11 +39,11 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
       appBar: AppPageHeader(
         eyebrow: 'SOCIAL WALL',
         title: '好友社交牆',
-        subtitle: '加好友在右上角，Shared Streaks 和好友列表都保留在固定標題下方。',
+        subtitle: '好友動態、Shared Streaks、發布貧文一次看齊。',
         trailing: IconButton(
           onPressed: () {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('好友 schema 還是 mock，先用目前清單示意。')),
+              const SnackBar(content: Text('加好友功能正在開發中，敬請期待！')),
             );
           },
           icon: const Icon(
@@ -153,14 +153,38 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
           ),
           const SizedBox(height: 12),
           if (friends.isEmpty)
-            const SurfaceTile(
-              child: Text(
-                '目前還沒有好友資料。等真正的 friends schema 落地後，這裡會顯示可互動的名單。',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF8D4214),
-                  height: 1.6,
-                ),
+            SurfaceTile(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    '目前還沒有好友加入，先試試看發一篇動態吸引大家吧！',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF8D4214),
+                      height: 1.6,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  GestureDetector(
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('尋找好友功能正在開發中，敬請期待！')),
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFF7F1F),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Text(
+                        '尋找好友',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             )
           else
@@ -252,6 +276,8 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
 
     await ref.read(socialServiceProvider).createPost(post);
     _postController.clear();
+    // Dismiss keyboard after posting
+    if (mounted) FocusScope.of(context).unfocus();
     ref.invalidate(socialFeedProvider);
   }
 

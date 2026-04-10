@@ -17,7 +17,7 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     required this.subtitle,
     this.trailing,
-    this.height = 172,
+    this.height = 132,
     this.showBackButton = false,
     this.onBack,
     this.subtitleMaxLines = 2,

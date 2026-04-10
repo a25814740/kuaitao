@@ -20,7 +20,7 @@ class SettingsPage extends ConsumerWidget {
       appBar: const AppPageHeader(
         eyebrow: 'SETTINGS',
         title: '設定',
-        subtitle: '齒輪裡只放設定相關內容，主頁面不再塞這些入口。',
+        subtitle: '所有應用程式設定集中在這裡，包含下班時間、安全設定與法務頁面。',
         showBackButton: true,
       ),
       child: ListView(

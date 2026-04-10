@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kuaitao/core/env/env_config.dart';
 import 'package:kuaitao/core/widgets/app_text_field.dart';
 import 'package:kuaitao/features/auth/widgets/auth_shell.dart';
 import 'package:kuaitao/shared/providers/auth_providers.dart';
@@ -98,6 +99,24 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (EnvConfig.useMock)
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF2D6),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0x33FF7F1F)),
+                  ),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('🧪 Mock 模式', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF8C3B00))),
+                      SizedBox(height: 6),
+                      Text('資深帳號: test@test.com\n空白帳號: empty@test.com\n密碼: 123456（或任意6位）', style: TextStyle(fontSize: 11, color: Color(0xFF9B4307), height: 1.6)),
+                    ],
+                  ),
+                ),
               AutofillGroup(
                 child: Column(
                   children: [

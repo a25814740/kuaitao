@@ -116,7 +116,7 @@ GoRouter router(RouterRef ref) {
           final type = state.pathParameters['type'] ?? 'terms';
           return LegalPage(
             title: type == 'terms' ? '服務條款' : '隱私權政策',
-            content: 'This is the $type content placeholder.',
+            content: '',
           );
         },
       ),

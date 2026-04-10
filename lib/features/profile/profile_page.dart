@@ -26,7 +26,7 @@ class ProfilePage extends ConsumerWidget {
       appBar: AppPageHeader(
         eyebrow: 'MY DASHBOARD',
         title: '我的',
-        subtitle: '個人統計、評分規則和今天戰報都放這裡，設定則收進右上角齒輪。',
+        subtitle: '個人統計、本月成績、今日戰報補充在這裡，設定在右上角齒輪。',
         trailing: IconButton(
           onPressed: () => context.push('/settings'),
           icon: const Icon(Icons.settings_rounded, color: AppTheme.text),

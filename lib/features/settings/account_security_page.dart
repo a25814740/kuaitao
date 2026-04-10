@@ -63,7 +63,7 @@ class _AccountSecurityPageState extends ConsumerState<AccountSecurityPage> {
       appBar: const AppPageHeader(
         eyebrow: 'SECURITY',
         title: '帳號安全',
-        subtitle: '這裡只處理密碼和安全資訊，保留跟 App 同一套頁首與返回節奏。',
+        subtitle: '將管理密碼與帳號保護資訊，安全設定功能集中在這裡。',
         showBackButton: true,
       ),
       child: ListView(

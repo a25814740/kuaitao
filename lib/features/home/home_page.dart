@@ -56,7 +56,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       appBar: AppPageHeader(
         eyebrow: 'RUNNAO MODE',
         title: '塊陶啊！',
-        subtitle: '首頁只留下今天這次陶跑最重要的資訊，其他統計都放回我的頁面。',
+        subtitle: '倒計時、結算、好友戰況，全部都在這裡。',
         trailing: _buildClockPill(targetTime),
       ),
       child: authState.when(
@@ -252,10 +252,10 @@ class _HomePageState extends ConsumerState<HomePage> {
             : '目前累積加班時間';
 
     final description = todayRecord != null
-        ? '今天這次陶跑已經結算完成。'
+        ? '今天這次陶跑已鎖定，分數已記錄在我的頁面。'
         : waiting
-            ? '人物在左邊，數字在右邊，現在終於不用擠成兩塊。'
-            : '超過下班時間後，會依加班長度切換不同彈窗。';
+            ? '把握好下班時間，準時按下按鈕分數最高。'
+            : '超過下班時間後，每隔 30 分鐘分數會下降一個等級。';
 
     return SurfaceTile(
       child: Row(
