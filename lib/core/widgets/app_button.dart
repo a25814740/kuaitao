@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 
 class AppButton extends StatelessWidget {
-  final String text;
-  final VoidCallback onPressed;
-  final bool isLoading;
-  final bool isSecondary;
 
   const AppButton({
     super.key,
@@ -13,6 +9,10 @@ class AppButton extends StatelessWidget {
     this.isLoading = false,
     this.isSecondary = false,
   });
+  final String text;
+  final VoidCallback onPressed;
+  final bool isLoading;
+  final bool isSecondary;
 
   @override
   Widget build(BuildContext context) {

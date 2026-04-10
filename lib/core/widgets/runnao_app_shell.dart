@@ -4,9 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:kuaitao/app/theme/app_theme.dart';
 
 class RunnaoAppShell extends StatelessWidget {
-  final Widget child;
-  final PreferredSizeWidget? appBar;
-  final Widget? bottomNavigationBar;
 
   const RunnaoAppShell({
     super.key,
@@ -14,6 +11,9 @@ class RunnaoAppShell extends StatelessWidget {
     this.appBar,
     this.bottomNavigationBar,
   });
+  final Widget child;
+  final PreferredSizeWidget? appBar;
+  final Widget? bottomNavigationBar;
 
   @override
   Widget build(BuildContext context) {

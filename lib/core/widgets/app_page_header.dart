@@ -2,14 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:kuaitao/app/theme/app_theme.dart';
 
 class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
-  final String eyebrow;
-  final String title;
-  final String subtitle;
-  final Widget? trailing;
-  final double height;
-  final bool showBackButton;
-  final VoidCallback? onBack;
-  final int subtitleMaxLines;
 
   const AppPageHeader({
     super.key,
@@ -22,6 +14,14 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
     this.onBack,
     this.subtitleMaxLines = 2,
   });
+  final String eyebrow;
+  final String title;
+  final String subtitle;
+  final Widget? trailing;
+  final double height;
+  final bool showBackButton;
+  final VoidCallback? onBack;
+  final int subtitleMaxLines;
 
   @override
   Size get preferredSize => Size.fromHeight(height);
@@ -129,9 +129,9 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
 }
 
 class _HeaderBackButton extends StatelessWidget {
-  final VoidCallback onPressed;
 
   const _HeaderBackButton({required this.onPressed});
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {

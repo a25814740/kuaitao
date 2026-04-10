@@ -1,12 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:kuaitao/app/theme/app_theme.dart';
 
 class BrandButton extends StatelessWidget {
-  final String text;
-  final VoidCallback onPressed;
-  final bool isSecondary;
-  final bool isLoading;
-  final IconData? icon;
 
   const BrandButton({
     super.key,
@@ -16,6 +10,11 @@ class BrandButton extends StatelessWidget {
     this.isLoading = false,
     this.icon,
   });
+  final String text;
+  final VoidCallback onPressed;
+  final bool isSecondary;
+  final bool isLoading;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {

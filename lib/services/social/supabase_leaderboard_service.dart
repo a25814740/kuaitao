@@ -2,9 +2,9 @@ import 'package:kuaitao/services/social/leaderboard_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseLeaderboardService implements LeaderboardService {
-  final SupabaseClient _client;
 
   SupabaseLeaderboardService(this._client);
+  final SupabaseClient _client;
 
   @override
   Future<List<LeaderboardEntry>> getGlobalRankings({int limit = 50}) async {

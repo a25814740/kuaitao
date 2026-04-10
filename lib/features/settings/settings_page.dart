@@ -140,14 +140,6 @@ class SettingsPage extends ConsumerWidget {
 }
 
 class _SettingsRow extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback? onTap;
-  final bool isLast;
-  final bool isStatic;
-  final Color? iconColor;
-  final Color? titleColor;
 
   const _SettingsRow({
     required this.icon,
@@ -159,6 +151,14 @@ class _SettingsRow extends StatelessWidget {
     this.iconColor,
     this.titleColor,
   });
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback? onTap;
+  final bool isLast;
+  final bool isStatic;
+  final Color? iconColor;
+  final Color? titleColor;
 
   @override
   Widget build(BuildContext context) {

@@ -5,14 +5,14 @@ import 'package:kuaitao/core/widgets/runnao_app_shell.dart';
 import 'package:kuaitao/core/widgets/surface_tile.dart';
 
 class LegalPage extends StatelessWidget {
-  final String title;
-  final String content;
 
   const LegalPage({
     super.key,
     required this.title,
     required this.content,
   });
+  final String title;
+  final String content;
 
   @override
   Widget build(BuildContext context) {
@@ -58,8 +58,8 @@ class LegalPage extends StatelessWidget {
               ),
             ),
           ),
-          SurfaceTile(
-            child: const Text(
+          const SurfaceTile(
+            child: Text(
               '最後更新：2026-04-09',
               style: TextStyle(
                 fontSize: 13,
@@ -116,8 +116,8 @@ class LegalPage extends StatelessWidget {
 }
 
 class _LegalSection {
-  final String title;
-  final String body;
 
   const _LegalSection(this.title, this.body);
+  final String title;
+  final String body;
 }

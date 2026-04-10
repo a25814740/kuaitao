@@ -142,15 +142,15 @@ class HistoryPage extends ConsumerWidget {
 }
 
 class _RecordTile extends StatelessWidget {
-  final EscapeRecord record;
-  final bool isToday;
-  final VoidCallback onDelete;
 
   const _RecordTile({
     required this.record,
     required this.isToday,
     required this.onDelete,
   });
+  final EscapeRecord record;
+  final bool isToday;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {

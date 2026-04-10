@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 
 class AppDialog extends StatelessWidget {
-  final String title;
-  final String message;
-  final String? confirmText;
-  final VoidCallback? onConfirm;
 
   const AppDialog({
     super.key,
@@ -13,6 +9,10 @@ class AppDialog extends StatelessWidget {
     this.confirmText,
     this.onConfirm,
   });
+  final String title;
+  final String message;
+  final String? confirmText;
+  final VoidCallback? onConfirm;
 
   @override
   Widget build(BuildContext context) {

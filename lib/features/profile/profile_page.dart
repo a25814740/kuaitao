@@ -32,6 +32,8 @@ class ProfilePage extends ConsumerWidget {
           icon: const Icon(Icons.settings_rounded, color: AppTheme.text),
         ),
       ),
+      bottomNavigationBar:
+          const AppBottomNavBar(active: AppBottomNavItem.profile),
       child: authState.when(
         data: (user) => recordsAsync.when(
           data: (records) => _buildBody(user, records),
@@ -41,8 +43,6 @@ class ProfilePage extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text('讀取帳號狀態失敗：$error')),
       ),
-      bottomNavigationBar:
-          const AppBottomNavBar(active: AppBottomNavItem.profile),
     );
   }
 
@@ -139,11 +139,11 @@ class ProfilePage extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 16),
-        SurfaceTile(
+        const SurfaceTile(
           outlineStrong: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
+            children: [
               Text(
                 '評分規則',
                 style: TextStyle(

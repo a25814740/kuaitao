@@ -3,9 +3,9 @@ import 'package:kuaitao/shared/models/app_user.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 class SupabaseAuthService implements AuthService {
-  final supabase.SupabaseClient _client;
 
   SupabaseAuthService(this._client);
+  final supabase.SupabaseClient _client;
 
   @override
   Stream<AppUser?> get authStateChanges => _client.auth.onAuthStateChange.map((event) {

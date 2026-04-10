@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 class AppLoading extends StatelessWidget {
-  final String? message;
 
   const AppLoading({super.key, this.message});
+  final String? message;
 
   @override
   Widget build(BuildContext context) {

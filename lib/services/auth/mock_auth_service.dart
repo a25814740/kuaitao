@@ -66,7 +66,7 @@ class MockAuthService implements AuthService {
   @override
   Future<AppUser?> loginWithGoogle() async {
     await Future.delayed(const Duration(seconds: 1));
-    _currentUser = AppUser(
+    _currentUser = const AppUser(
       id: 'google-user-456',
       email: 'mock-google@example.com',
       displayName: 'Google Mock',
@@ -79,7 +79,7 @@ class MockAuthService implements AuthService {
   @override
   Future<AppUser?> loginWithApple() async {
     await Future.delayed(const Duration(seconds: 1));
-    _currentUser = AppUser(
+    _currentUser = const AppUser(
       id: 'apple-user-789',
       email: 'mock-apple@example.com',
       displayName: 'Apple Mock',

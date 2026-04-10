@@ -2,11 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:kuaitao/app/theme/app_theme.dart';
 
 class BrandedDialog extends StatelessWidget {
-  final String eyebrow;
-  final String title;
-  final Widget content;
-  final List<Widget> actions;
-  final IconData icon;
 
   const BrandedDialog({
     super.key,
@@ -16,6 +11,11 @@ class BrandedDialog extends StatelessWidget {
     required this.actions,
     this.icon = Icons.waving_hand_rounded,
   });
+  final String eyebrow;
+  final String title;
+  final Widget content;
+  final List<Widget> actions;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {

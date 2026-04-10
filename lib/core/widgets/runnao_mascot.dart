@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:kuaitao/app/theme/app_theme.dart';
 
 class RunnaoMascot extends StatefulWidget {
-  final double size;
-  final bool isAnimated;
 
   const RunnaoMascot({
     super.key,
     this.size = 96.0,
     this.isAnimated = true,
   });
+  final double size;
+  final bool isAnimated;
 
   @override
   State<RunnaoMascot> createState() => _RunnaoMascotState();

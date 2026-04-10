@@ -19,9 +19,9 @@ class AchievementsPage extends ConsumerWidget {
         title: '成就系統',
         subtitle: '等級、經驗值、獎盃進度全在這裡，持續累積分數就會升級。',
       ),
-      child: _buildBody(ref),
       bottomNavigationBar:
           const AppBottomNavBar(active: AppBottomNavItem.achievements),
+      child: _buildBody(ref),
     );
   }
 

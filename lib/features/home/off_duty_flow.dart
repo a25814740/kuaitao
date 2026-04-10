@@ -11,13 +11,6 @@ enum OffDutyDialogType {
 }
 
 class OffDutyResult {
-  final OffDutyDialogType type;
-  final String eyebrow;
-  final List<String> lines;
-  final Duration duration;
-  final int? score;
-  final bool allowShare;
-  final String status;
 
   const OffDutyResult({
     required this.type,
@@ -28,6 +21,13 @@ class OffDutyResult {
     required this.allowShare,
     required this.status,
   });
+  final OffDutyDialogType type;
+  final String eyebrow;
+  final List<String> lines;
+  final Duration duration;
+  final int? score;
+  final bool allowShare;
+  final String status;
 }
 
 bool isSameDay(DateTime left, DateTime right) {
@@ -163,10 +163,6 @@ OffDutyResult buildAlreadyDoneResult(EscapeRecord record) {
 }
 
 class OffDutyShareCard extends StatelessWidget {
-  final String displayName;
-  final OffDutyResult result;
-  final DateTime actualTime;
-  final DateTime targetTime;
 
   const OffDutyShareCard({
     super.key,
@@ -175,6 +171,10 @@ class OffDutyShareCard extends StatelessWidget {
     required this.actualTime,
     required this.targetTime,
   });
+  final String displayName;
+  final OffDutyResult result;
+  final DateTime actualTime;
+  final DateTime targetTime;
 
   @override
   Widget build(BuildContext context) {

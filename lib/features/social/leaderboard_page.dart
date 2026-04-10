@@ -57,8 +57,8 @@ class _LeaderboardHeader extends StatelessWidget
               ),
             ),
             const SizedBox(height: 4),
-            Stack(
-              children: const [
+            const Stack(
+              children: [
                 Text(
                   '排行榜',
                   style: TextStyle(
@@ -146,9 +146,9 @@ class _LeaderboardHeader extends StatelessWidget
 }
 
 class _LeaderboardTab extends ConsumerWidget {
-  final ProviderListenable<AsyncValue<List<LeaderboardEntry>>> provider;
 
   const _LeaderboardTab({required this.provider});
+  final ProviderListenable<AsyncValue<List<LeaderboardEntry>>> provider;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

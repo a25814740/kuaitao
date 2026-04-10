@@ -1,12 +1,4 @@
 class AppUser {
-  final String id;
-  final String email;
-  final String? displayName;
-  final String? avatarUrl;
-  final String? authProvider;
-  final int level;
-  final int xp;
-  final int totalEscapes;
 
   const AppUser({
     required this.id,
@@ -32,6 +24,14 @@ class AppUser {
       totalEscapes: map['total_escapes'] as int? ?? 0,
     );
   }
+  final String id;
+  final String email;
+  final String? displayName;
+  final String? avatarUrl;
+  final String? authProvider;
+  final int level;
+  final int xp;
+  final int totalEscapes;
 
   Map<String, dynamic> toMap() {
     return {

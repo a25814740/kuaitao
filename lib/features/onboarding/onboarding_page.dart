@@ -121,13 +121,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
 }
 
 class OnboardingItem {
-  final String title;
-  final String description;
-  final IconData icon;
 
   OnboardingItem({
     required this.title,
     required this.description,
     required this.icon,
   });
+  final String title;
+  final String description;
+  final IconData icon;
 }

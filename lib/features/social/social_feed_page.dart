@@ -52,6 +52,8 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
           ),
         ),
       ),
+      bottomNavigationBar:
+          const AppBottomNavBar(active: AppBottomNavItem.social),
       child: feedAsync.when(
         data: (posts) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
@@ -91,8 +93,6 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text('讀取社交牆失敗：$error')),
       ),
-      bottomNavigationBar:
-          const AppBottomNavBar(active: AppBottomNavItem.social),
     );
   }
 
@@ -244,9 +244,9 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
             ],
           ),
           const SizedBox(height: 12),
-          Wrap(
+          const Wrap(
             spacing: 8,
-            children: const [
+            children: [
               _TagChip('#準時下班'),
               _TagChip('#今日陶跑'),
               _TagChip('#塊陶啊'),
@@ -530,10 +530,6 @@ class _SocialFeedPageState extends ConsumerState<SocialFeedPage> {
 }
 
 class _FeedAction extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
 
   const _FeedAction({
     required this.icon,
@@ -541,6 +537,10 @@ class _FeedAction extends StatelessWidget {
     required this.color,
     required this.onTap,
   });
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -566,16 +566,16 @@ class _FeedAction extends StatelessWidget {
 }
 
 class _ReactionOption {
-  final String key;
-  final String emoji;
 
   const _ReactionOption(this.key, this.emoji);
+  final String key;
+  final String emoji;
 }
 
 class _TagChip extends StatelessWidget {
-  final String label;
 
   const _TagChip(this.label);
+  final String label;
 
   @override
   Widget build(BuildContext context) {

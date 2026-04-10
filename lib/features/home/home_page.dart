@@ -40,6 +40,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         subtitle: '倒計時、結算、好友戰況，全部都在這裡。',
         trailing: _ClockPill(targetTime: targetTime),
       ),
+      bottomNavigationBar: const AppBottomNavBar(active: AppBottomNavItem.home),
       child: authState.when(
         data: (user) => recordsAsync.when(
           data: (records) => _buildBody(user, records, targetTime),
@@ -49,7 +50,6 @@ class _HomePageState extends ConsumerState<HomePage> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text('讀取帳號狀態失敗：$error')),
       ),
-      bottomNavigationBar: const AppBottomNavBar(active: AppBottomNavItem.home),
     );
   }
 
@@ -593,8 +593,8 @@ class _HomePageState extends ConsumerState<HomePage> {
 // not the entire HomePage widget tree.
 
 class _ClockPill extends StatefulWidget {
-  final DateTime targetTime;
   const _ClockPill({required this.targetTime});
+  final DateTime targetTime;
 
   @override
   State<_ClockPill> createState() => _ClockPillState();

@@ -2,13 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:kuaitao/app/theme/app_theme.dart';
 
 class BrandCard extends StatelessWidget {
-  final Widget child;
-  final EdgeInsetsGeometry? padding;
-  final double? width;
-  final double? height;
-  final Color? color;
-  final Offset? shadowOffset;
-  final double? borderRadius;
 
   const BrandCard({
     super.key,
@@ -20,6 +13,13 @@ class BrandCard extends StatelessWidget {
     this.shadowOffset,
     this.borderRadius,
   });
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+  final double? width;
+  final double? height;
+  final Color? color;
+  final Offset? shadowOffset;
+  final double? borderRadius;
 
   @override
   Widget build(BuildContext context) {

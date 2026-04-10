@@ -11,17 +11,6 @@ abstract class SocialService {
 }
 
 class Post {
-  final String id;
-  final String userId;
-  final String? userName;
-  final String? userAvatar;
-  final String content;
-  final String type; // record_share, manual
-  final int likesCount;
-  final int commentsCount;
-  final Map<String, int> reactionCounts;
-  final String? selectedReaction;
-  final DateTime createdAt;
 
   const Post({
     required this.id,
@@ -36,6 +25,17 @@ class Post {
     this.selectedReaction,
     required this.createdAt,
   });
+  final String id;
+  final String userId;
+  final String? userName;
+  final String? userAvatar;
+  final String content;
+  final String type; // record_share, manual
+  final int likesCount;
+  final int commentsCount;
+  final Map<String, int> reactionCounts;
+  final String? selectedReaction;
+  final DateTime createdAt;
 
   Post copyWith({
     String? id,
@@ -67,10 +67,6 @@ class Post {
 }
 
 class FriendStreak {
-  final String friendName;
-  final int days;
-  final bool needsNudge;
-  final String subtitle;
 
   const FriendStreak({
     required this.friendName,
@@ -78,4 +74,8 @@ class FriendStreak {
     required this.needsNudge,
     required this.subtitle,
   });
+  final String friendName;
+  final int days;
+  final bool needsNudge;
+  final String subtitle;
 }

@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:kuaitao/core/env/env_config.dart';
 
 class ApiClient {
-  final Dio _dio;
 
   ApiClient()
       : _dio = Dio(
@@ -18,13 +17,14 @@ class ApiClient {
           // TODO: Add auth token to headers
           return handler.next(options);
         },
-        onError: (DioException e, handler) {
+        onError: (e, handler) {
           // TODO: Standardized error parsing
           return handler.next(e);
         },
       ),
     );
   }
+  final Dio _dio;
 
   Future<Response<T>> get<T>(String path, {Map<String, dynamic>? queryParameters}) async {
     if (EnvConfig.useMock) {

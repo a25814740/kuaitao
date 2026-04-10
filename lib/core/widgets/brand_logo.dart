@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 
 class BrandLogo extends StatelessWidget {
-  final double? width;
-  final double? height;
-  final BoxFit? fit;
 
   const BrandLogo({
     super.key,
@@ -11,6 +8,9 @@ class BrandLogo extends StatelessWidget {
     this.height,
     this.fit,
   });
+  final double? width;
+  final double? height;
+  final BoxFit? fit;
 
   @override
   Widget build(BuildContext context) {

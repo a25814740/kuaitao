@@ -2,16 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:kuaitao/app/theme/app_theme.dart';
 
 class AppTextField extends StatelessWidget {
-  final String labelText;
-  final String? hintText;
-  final bool isPassword;
-  final TextInputType? keyboardType;
-  final TextEditingController? controller;
-  final String? Function(String?)? validator;
-  final Widget? prefixIcon;
-  final TextInputAction? textInputAction;
-  final Iterable<String>? autofillHints;
-  final bool autofocus;
 
   const AppTextField({
     super.key,
@@ -26,6 +16,16 @@ class AppTextField extends StatelessWidget {
     this.autofillHints,
     this.autofocus = false,
   });
+  final String labelText;
+  final String? hintText;
+  final bool isPassword;
+  final TextInputType? keyboardType;
+  final TextEditingController? controller;
+  final String? Function(String?)? validator;
+  final Widget? prefixIcon;
+  final TextInputAction? textInputAction;
+  final Iterable<String>? autofillHints;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {

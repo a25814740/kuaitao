@@ -11,12 +11,12 @@ enum AppBottomNavItem {
 }
 
 class AppBottomNavBar extends StatelessWidget {
-  final AppBottomNavItem active;
 
   const AppBottomNavBar({
     super.key,
     required this.active,
   });
+  final AppBottomNavItem active;
 
   @override
   Widget build(BuildContext context) {
@@ -85,13 +85,13 @@ class AppBottomNavBar extends StatelessWidget {
 }
 
 class _BottomNavButton extends StatelessWidget {
-  final _NavEntry entry;
-  final bool active;
 
   const _BottomNavButton({
     required this.entry,
     required this.active,
   });
+  final _NavEntry entry;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
@@ -150,10 +150,6 @@ class _BottomNavButton extends StatelessWidget {
 }
 
 class _NavEntry {
-  final AppBottomNavItem item;
-  final IconData icon;
-  final String label;
-  final String route;
 
   const _NavEntry({
     required this.item,
@@ -161,4 +157,8 @@ class _NavEntry {
     required this.label,
     required this.route,
   });
+  final AppBottomNavItem item;
+  final IconData icon;
+  final String label;
+  final String route;
 }

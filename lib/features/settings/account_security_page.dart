@@ -115,10 +115,10 @@ class _AccountSecurityPageState extends ConsumerState<AccountSecurityPage> {
             ),
           ),
           const SizedBox(height: 16),
-          SurfaceTile(
+          const SurfaceTile(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Text(
                   '安全提醒',
                   style: TextStyle(

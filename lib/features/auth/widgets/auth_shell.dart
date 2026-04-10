@@ -3,12 +3,6 @@ import 'package:kuaitao/app/theme/app_theme.dart';
 import 'package:kuaitao/core/widgets/runnao_app_shell.dart';
 
 class AuthShell extends StatelessWidget {
-  final String eyebrow;
-  final String title;
-  final String subtitle;
-  final Widget child;
-  final bool showBackButton;
-  final VoidCallback? onBack;
 
   const AuthShell({
     super.key,
@@ -19,6 +13,12 @@ class AuthShell extends StatelessWidget {
     this.showBackButton = false,
     this.onBack,
   });
+  final String eyebrow;
+  final String title;
+  final String subtitle;
+  final Widget child;
+  final bool showBackButton;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -62,9 +62,6 @@ class AuthShell extends StatelessWidget {
 }
 
 class AuthCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final Widget child;
 
   const AuthCard({
     super.key,
@@ -72,6 +69,9 @@ class AuthCard extends StatelessWidget {
     required this.subtitle,
     required this.child,
   });
+  final String title;
+  final String subtitle;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
@@ -120,12 +120,12 @@ class AuthCard extends StatelessWidget {
 }
 
 class AuthDivider extends StatelessWidget {
-  final String text;
 
   const AuthDivider({
     super.key,
     this.text = '或',
   });
+  final String text;
 
   @override
   Widget build(BuildContext context) {
@@ -160,9 +160,6 @@ class AuthDivider extends StatelessWidget {
 }
 
 class SocialAuthButton extends StatelessWidget {
-  final String label;
-  final Widget icon;
-  final VoidCallback? onPressed;
 
   const SocialAuthButton({
     super.key,
@@ -194,6 +191,9 @@ class SocialAuthButton extends StatelessWidget {
       icon: const _GoogleMark(),
     );
   }
+  final String label;
+  final Widget icon;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -233,9 +233,9 @@ class SocialAuthButton extends StatelessWidget {
 }
 
 class _AuthBackButton extends StatelessWidget {
-  final VoidCallback onPressed;
 
   const _AuthBackButton({required this.onPressed});
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -269,15 +269,15 @@ class _AuthBackButton extends StatelessWidget {
 }
 
 class _AuthHero extends StatelessWidget {
-  final String eyebrow;
-  final String title;
-  final String subtitle;
 
   const _AuthHero({
     required this.eyebrow,
     required this.title,
     required this.subtitle,
   });
+  final String eyebrow;
+  final String title;
+  final String subtitle;
 
   @override
   Widget build(BuildContext context) {

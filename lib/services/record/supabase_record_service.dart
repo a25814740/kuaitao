@@ -3,9 +3,9 @@ import 'package:kuaitao/shared/models/escape_record.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseRecordService implements RecordService {
-  final SupabaseClient _client;
 
   SupabaseRecordService(this._client);
+  final SupabaseClient _client;
 
   String? get _currentUserId => _client.auth.currentUser?.id;
 

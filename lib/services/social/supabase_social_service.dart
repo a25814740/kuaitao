@@ -3,9 +3,9 @@ import 'package:kuaitao/shared/models/app_user.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseSocialService implements SocialService {
-  final SupabaseClient _client;
 
   SupabaseSocialService(this._client);
+  final SupabaseClient _client;
 
   @override
   Future<List<Post>> getFeed({int limit = 20, int offset = 0}) async {
@@ -22,12 +22,31 @@ class SupabaseSocialService implements SocialService {
 
   @override
   Future<List<AppUser>> getFriends() async {
-    // Note: In Supabase, this would usually involve a 'friends' table
-    // For MVP, we'll return all profiles
-    final response = await _client.from('profiles').select().limit(50);
-    return (response as List)
-        .map((json) => AppUser.fromMap(json as Map<String, dynamic>))
-        .toList();
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) {
+      return [];
+    }
+
+    // TODO: REQUIRED_INPUT - This requires a `friendships` table in Supabase
+    // with columns: user_id (UUID), friend_id (UUID)
+    // and an enforced RLS policy.
+    try {
+      final response = await _client
+          .from('friendships')
+          .select('profiles!friendships_friend_id_fkey(*)')
+          .eq('user_id', userId)
+          .limit(50);
+
+      if (response == null) return [];
+
+      return (response as List).map((row) {
+        final profile = row['profiles'] as Map<String, dynamic>;
+        return AppUser.fromMap(profile);
+      }).toList();
+    } catch (_) {
+      // Return empty list gracefully if schema is not yet deployed
+      return [];
+    }
   }
 
   @override

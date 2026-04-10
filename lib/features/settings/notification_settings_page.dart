@@ -71,13 +71,13 @@ class NotificationSettingsPage extends ConsumerWidget {
 }
 
 class _PreviewCard extends StatelessWidget {
-  final int targetHour;
-  final int targetMinute;
 
   const _PreviewCard({
     required this.targetHour,
     required this.targetMinute,
   });
+  final int targetHour;
+  final int targetMinute;
 
   @override
   Widget build(BuildContext context) {
@@ -112,11 +112,6 @@ class _PreviewCard extends StatelessWidget {
 }
 
 class _NotificationRow extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  final bool isLast;
 
   const _NotificationRow({
     required this.title,
@@ -125,6 +120,11 @@ class _NotificationRow extends StatelessWidget {
     required this.onChanged,
     this.isLast = false,
   });
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  final bool isLast;
 
   @override
   Widget build(BuildContext context) {

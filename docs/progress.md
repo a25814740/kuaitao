@@ -139,7 +139,7 @@
 
 ### Test Coverage
 
-- 補齊了核心下班評分的單元測試 `off_duty_flow_test.dart`，包含分數計算邊界、同日判斷、持續時間格式化等 100% 重點涵蓋。
+- 補齊了核心下班評分的單元測試 `off_duty_flow_test.dart`，包含分數計算邊界、同日判斷、持續時間格式化等 100% 重點涵塊。
 - 補齊了社交功能模擬的單元測試 `mock_social_service_test.dart`，完整覆蓋了取得動態、新增貼文、按讚、留言、切換 Emoji Reaction 以及好友關聯等邏輯驗證。
 - Flutter 測試套件已達 31 條全部通過 (`All tests passed!`)。
 
@@ -147,3 +147,11 @@
 - 補齊了截圖分享功能 `gal` 存相簿所需的跨平台權限：
   - Android：在 `AndroidManifest.xml` 加入 `WRITE_EXTERNAL_STORAGE` (maxSdkVersion=29)。
   - iOS：在 `Info.plist` 加入 `NSPhotoLibraryAddUsageDescription`。
+
+### Schema & Lints (Final cleanup)
+- **好友圖譜正式化**：移除了 `supabase_social_service.dart` 的 `getFriends()` 取回全體 profile 的 placeholder 行為，改寫為正式查詢 `friendships` (內含 user_id/friend_id uuid) table 的關聯。並標註了 `// TODO: REQUIRED_INPUT` 提示 Supabase Backend 必須補齊。
+- **Lint 統一修復**：執行全站 `dart fix --apply`，修正了 41 個檔案、共計 68 個 `sort_constructors_first`、`unused_import` 開發警告。
+
+### Next
+- 依賴後端將 `friendships`, `friend_streaks`, `clubs`, 與 `post_reactions` 表與 RLS 在正式的 Supabase 環境建立完成。
+- 等待正式佈署。

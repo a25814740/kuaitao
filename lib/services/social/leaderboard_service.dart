@@ -6,13 +6,6 @@ abstract class LeaderboardService {
 }
 
 class LeaderboardEntry {
-  final int rank;
-  final String userId;
-  final String displayName;
-  final String? avatarUrl;
-  final int totalEscapes;
-  final int score;
-  final int level;
 
   const LeaderboardEntry({
     required this.rank,
@@ -23,4 +16,11 @@ class LeaderboardEntry {
     required this.score,
     required this.level,
   });
+  final int rank;
+  final String userId;
+  final String displayName;
+  final String? avatarUrl;
+  final int totalEscapes;
+  final int score;
+  final int level;
 }

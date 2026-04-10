@@ -4,15 +4,15 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'notification_providers.g.dart';
 
 class NotificationPreferences {
-  final bool dailyReminder;
-  final bool sprintReminder;
-  final bool friendNudge;
 
   const NotificationPreferences({
     required this.dailyReminder,
     required this.sprintReminder,
     required this.friendNudge,
   });
+  final bool dailyReminder;
+  final bool sprintReminder;
+  final bool friendNudge;
 
   NotificationPreferences copyWith({
     bool? dailyReminder,

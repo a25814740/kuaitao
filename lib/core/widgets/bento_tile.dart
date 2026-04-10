@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kuaitao/app/theme/app_theme.dart';
 
-class BentoTile extends StatelessWidget {
-  final String label;
-  final String value;
-  final String sub;
-  final String type; // 'a', 'b', 'c', 'd'
+class BentoTile extends StatelessWidget { // 'a', 'b', 'c', 'd'
 
   const BentoTile({
     super.key,
@@ -14,6 +10,10 @@ class BentoTile extends StatelessWidget {
     required this.sub,
     required this.type,
   });
+  final String label;
+  final String value;
+  final String sub;
+  final String type;
 
   @override
   Widget build(BuildContext context) {
